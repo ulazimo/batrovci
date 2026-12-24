@@ -28,6 +28,7 @@ A collection of experimental HTML5 game prototypes and interactive mechanics dem
 - **Summer Games Fury** - One-finger multi-sport arcade with a stamina-redline twist
 - **Ramp-Age** - Top-down comedy racer where every car has a weaponizable deployable ramp
 - **Spuzzle Runner** - Match-3 racer where matching forward advances your runner and sideways banks power
+- **Be Careful** - 3D underwater boat heist: steal, outrun the sharks, unlock 10 worlds (Three.js). Generated from the `be-careful` repo with `scripts/sync-batrovci.py`; edit it there
 
 ## 🚀 Quick Start
 

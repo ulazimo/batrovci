@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04283f">
+<title>Be Careful</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  .menu .panel, .menu .panel * { touch-action: pan-y; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #04283f; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; touch-action: none; }
+  canvas { display: block; }
+  /* distances from the screen edges, clear of notches and rounded corners */
+  :root { --t: max(10px, env(safe-area-inset-top)); --b: max(24px, env(safe-area-inset-bottom)); --l: max(10px, env(safe-area-inset-left)); --r: max(10px, env(safe-area-inset-right));
+    --hud: 60px; /* bottom of the HUD pills, kept up to date by game.js */ --stick: 180px; }
+  #hud { position: fixed; top: var(--t); left: var(--l); right: var(--r); display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+  .pill { background: rgba(0,20,40,.65); border: 2px solid rgba(255,255,255,.25); border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 15px; text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; }
+  #money { color: #ffd54a; } #speed { color: #7cf3ff; }
+  #carry { display: none; }
+  #alerts { position: fixed; top: calc(var(--hud) + 8px); left: calc(var(--l) + 66px); right: calc(var(--r) + 66px); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; pointer-events: none; }
+  #toast { position: fixed; top: max(38%, calc(var(--hud) + 100px)); left: 50%; transform: translateX(-50%); width: max-content; max-width: 94vw; font-size: clamp(22px, 7vw, 34px); line-height: 1.15; font-weight: 900; text-align: center; pointer-events: none; text-shadow: 0 3px 0 #000, 0 0 20px rgba(0,0,0,.6); opacity: 0; transition: opacity .25s; }
+  #toast small { display: block; font-size: clamp(14px, 4.4vw, 17px); font-weight: 700; }
+  #dis { background: rgba(160,20,20,.85); border: 3px solid #ffcc00; border-radius: 14px; padding: 6px 12px; font-weight: 900; font-size: 15px; display: none; }
+  #watch { font-size: 46px; line-height: 1.1; font-weight: 900; text-shadow: 0 3px 0 #000; display: none; }
+  #warn { color: #ff6b6b; font-weight: 900; font-size: 18px; text-shadow: 0 2px 0 #000; display: none; }
+  #controls { position: fixed; inset: 0; pointer-events: none; }
+  #stick { position: absolute; left: max(24px, env(safe-area-inset-left)); bottom: var(--b); width: var(--stick); height: var(--stick); border-radius: 50%; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.3); pointer-events: auto; touch-action: none; }
+  #knob { position: absolute; left: 30%; top: 30%; width: 40%; height: 40%; border-radius: 50%; background: rgba(255,255,255,.55); }
+  .btn { position: absolute; right: max(24px, env(safe-area-inset-right)); border-radius: 50%; border: 3px solid rgba(255,255,255,.6); color: #fff; font-weight: 900; pointer-events: auto; touch-action: none; display: flex; align-items: center; justify-content: center; text-align: center; text-shadow: 0 1px 2px #000; font-size: 15px; }
+  #jump { bottom: var(--b); width: 84px; height: 84px; background: rgba(60,160,255,.55); }
+  #act { bottom: calc(var(--b) + 100px); width: 96px; height: 96px; background: rgba(255,120,40,.85); display: none; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  #start { position: fixed; inset: 0; background: radial-gradient(circle at 50% 30%, #0a6aa0, #021a2c); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 10; text-align: center; padding: 20px max(20px, env(safe-area-inset-right)) 20px max(20px, env(safe-area-inset-left)); }
+  #start h1 { margin: 0; font-size: clamp(34px, min(14vw, 14vh), 72px); letter-spacing: 2px; color: #ffe066; text-shadow: 0 4px 0 #b4461e, 0 8px 20px #000; }
+  #start p { margin: 0; font-size: 18px; max-width: 420px; line-height: 1.4; }
+  #start button { font-size: 24px; font-weight: 900; padding: 16px 34px; border-radius: 16px; border: 0; background: #39d353; color: #04283f; box-shadow: 0 6px 0 #1d7a2c; cursor: pointer; }
+  #start .keys { font-size: 13px; opacity: .7; }
+  #reset { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 11px; line-height: 14px; padding: 1px 6px; opacity: .35; pointer-events: auto; background: none; border: 0; color: #fff; }
+  .menu { position: fixed; inset: 0; background: rgba(0,10,25,.7); z-index: 15; display: flex; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .menu .panel { background: #0b3a5c; border: 3px solid #4fc3f7; border-radius: 18px; width: min(420px, 100%); max-height: min(100%, 720px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; padding: 16px; gap: 10px; }
+  .menu .panel > * { flex-shrink: 0; }
+  .menu h2 { margin: 0; font-size: 22px; text-align: center; }
+  .menu .list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 120px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .menu .list > .row { flex-shrink: 0; }
+  .menu .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,.3); border-radius: 12px; padding: 10px 12px; }
+  .menu .row b { display: block; font-size: 17px; } .menu .row small { opacity: .8; }
+  .menu button { font: 900 16px system-ui; border: 0; border-radius: 10px; padding: 10px 16px; background: #ff7a1a; color: #fff; cursor: pointer; }
+  .menu button.close { background: #546e7a; position: sticky; bottom: 0; box-shadow: 0 0 0 6px #0b3a5c; }
+  .menu .tabs { display: flex; gap: 6px; }
+  .menu .tabs button { flex: 1; background: #1e5a80; padding: 10px 4px; font-size: 14px; }
+  .menu .tabs button.on { background: #ff7a1a; }
+  .menu .row.me { outline: 3px solid #ffd54a; }
+  .menu button.mini { padding: 4px 10px; font-size: 13px; background: #1e5a80; }
+  .menu input { flex: 1; min-width: 0; font: 700 18px system-ui; padding: 10px; border-radius: 10px; border: 2px solid #4fc3f7; background: #021a2c; color: #fff; user-select: text; -webkit-user-select: text; touch-action: auto; }
+  #lb { top: calc(var(--hud) + 8px); right: var(--r); width: 56px; height: 56px; background: rgba(255,193,7,.75); font-size: 28px; }
+  /* small phones held upright */
+  @media (max-width: 480px) { #hud { gap: 5px; } .pill { font-size: 13px; padding: 4px 9px; } #dis { font-size: 13px; padding: 5px 8px; } #warn { font-size: 15px; } }
+  @media (max-width: 360px) { :root { --stick: 150px; --b: max(18px, env(safe-area-inset-bottom)); } .btn { right: 14px; } .menu .panel { padding: 12px; } }
+  /* phones held sideways: everything lower, STEAL next to JUMP instead of above it */
+  @media (max-height: 500px) {
+    :root { --stick: 140px; --b: max(14px, env(safe-area-inset-bottom)); --t: max(6px, env(safe-area-inset-top)); }
+    #hud { gap: 5px; } .pill { font-size: 12px; padding: 3px 9px; }
+    #act { bottom: var(--b); right: calc(max(24px, env(safe-area-inset-right)) + 96px); width: 84px; height: 84px; }
+    #lb { width: 46px; height: 46px; font-size: 23px; }
+    #alerts { gap: 2px; } #dis { font-size: 13px; padding: 4px 10px; border-width: 2px; } #warn { font-size: 15px; } #watch { font-size: 34px; }
+    #toast { top: max(42%, calc(var(--hud) + 62px)); max-width: 62vw; font-size: 22px; } #toast small { font-size: 14px; }
+    #start { gap: 9px; } #start p { font-size: 15px; max-width: 520px; line-height: 1.25; } #start button { font-size: 20px; padding: 10px 28px; }
+    .menu .panel { width: min(560px, 100%); padding: 10px 14px; gap: 7px; } .menu h2 { font-size: 18px; } .menu .row { padding: 6px 12px; }
+    .menu .list { min-height: 90px; overscroll-behavior: auto; }
+  }
+  /* playing with a keyboard: no joystick (game.js switches this when you touch the screen or press a key) */
+  body.kb #stick, body.kb #jump { display: none; } body.kb #act { right: 40px; bottom: 40px; }
+  body:not(.kb) .keys { display: none; }
+  @media (prefers-reduced-motion: reduce) { #act { animation: none; } }
+</style>
+<!-- Generated from the be-careful repo by scripts/sync-batrovci.py: edit it there, not here. -->
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1X91H99N2G"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-1X91H99N2G');</script>
+<script>window.BC_API = 'https://be-careful-game.pages.dev/api/board'; // static hosting here: use the shared leaderboard</script>
+</head>
+<body>
+<div id="hud">
+  <div class="pill" id="money">$0</div>
+  <div class="pill" id="speed">⚡ 0</div>
+  <div class="pill" id="where">Base</div>
+  <div class="pill" id="fishes">🐟 0/10</div>
+  <div class="pill" id="carry"></div>
+  <div class="pill" id="legend">👑 --:--</div>
+  <div class="pill" id="nextdis">🌪 6:00</div>
+  <div class="pill" id="op" style="display:none;color:#fff176">⚡OP --:--</div>
+</div>
+<div id="alerts">
+  <div id="warn">🦈 SHARKS ARE CHASING YOU!</div>
+  <div id="dis"></div>
+  <div id="watch"></div>
+</div>
+<div id="toast"></div>
+<div id="controls">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="btn" id="jump">JUMP</div>
+  <div class="btn" id="act">STEAL</div>
+  <div class="btn" id="lb">🏆</div>
+</div>
+<button id="reset">reset save</button>
+<div id="start">
+  <a href="../index.html" style="position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));padding:10px 14px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:rgba(255,255,255,.75);font-size:13px;text-decoration:none">← All Games</a>
+  <h1>BE CAREFUL</h1>
+  <p>You are a scuba diver. Steal boxes with boats from the shark zones and get back to base before the sharks catch you!</p>
+  <p style="font-size:22px;font-weight:800">Do you want <span style="color:#7cf3ff">10,000 speed</span>?</p>
+  <button id="yes">YES!</button>
+  <div class="keys">Computer: WASD / arrows to move · Space to jump · E to steal · drag to turn the camera</div>
+</div>
+<script>
+  // Older phones (iOS 15 and below) can't draw rounded boxes on a canvas.
+  if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+  };
+  // No zooming or selecting on phones (iOS Safari ignores user-scalable=no).
+  (function () {
+    const stop = e => e.preventDefault();
+    ['gesturestart', 'gesturechange', 'gestureend', 'selectstart', 'contextmenu', 'dblclick'].forEach(t => document.addEventListener(t, stop, { passive: false }));
+    document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
+    let lastTap = 0; // block double-tap zoom, but let taps on buttons through
+    document.addEventListener('touchend', e => {
+      const now = Date.now();
+      if (now - lastTap < 350 && !e.target.closest('button')) e.preventDefault();
+      lastTap = now;
+    }, { passive: false });
+    // if the page somehow got zoomed, snap back
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (visualViewport.scale > 1.01) window.scrollTo(0, 0); });
+  })();
+</script>
+<script type="module" src="game.js"></script>
+<script type="module">
+  import { initTracking } from '../firebase-tracker.js';
+  initTracking('be-careful');
+</script>
+<script type="module">
+  import { initAnalytics } from '../analytics.js';
+  initAnalytics('be-careful');
+</script>
+</body>
+</html>
