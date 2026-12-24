@@ -20,8 +20,9 @@ All from Wikimedia Commons, trimmed, filtered and made louder. The changed CC BY
 | Reindeer (an elk) | [Elkbellow.ogg](https://commons.wikimedia.org/wiki/File:Elkbellow.ogg) | see file page | Public domain |
 | Dog | [Barking of a dog 2.ogg](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog_2.ogg) | Amada44 | CC BY-SA 3.0 |
 | Cat | [Meow.ogg](https://commons.wikimedia.org/wiki/File:Meow.ogg) | Dcrosby | CC BY-SA 3.0 |
-| Tiger (for now a lion recording, made lower) | [Lion raring-sound1TamilNadu178.ogg](https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg) | த*உழவன் | Public domain |
+| Tiger (a lion recording, made lower) | [Lion raring-sound1TamilNadu178.ogg](https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg) | த*உழவன் | Public domain |
 | Lion | [Lion raring-sound1TamilNadu178.ogg](https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg) | த*உழவன் | Public domain |
+| Monkey (stump-tailed macaque) | [Sound of stump-tailed macaque](https://commons.wikimedia.org/wiki/File:Sound-of-stump-tailed-macaque-(macaca-arctoides).ogg) | Rushenb | CC BY-SA 4.0 |
 | Giraffe (played twice as fast, because real giraffe hums are too low for phone speakers) | [Giraffe Hum.oga](https://commons.wikimedia.org/wiki/File:Giraffe_Hum.oga) | Anton Baotic, Florian Sicks and Angela S. Stoeger | CC BY-SA 4.0 |
 | Cheetah | [Calls by captive cheetahs](https://commons.wikimedia.org/wiki/File:Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-(Acinonyx-pone.0158546.s001.oga) | Smirnova D, Volodin I, Demina T, Volodina E | CC BY 4.0 |
 
