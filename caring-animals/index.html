@@ -232,12 +232,15 @@ const COLORS = [['#ee4b7e', '#ffd3df'], ['#3b9edb', '#d5f0ff'], ['#ffb52e', '#ff
 const VARS = [['heart', '#f0588a', '#ffd3df'], ['star', '#f5a81c', '#fff0bd'], ['flower', '#8c5fd0', '#e8dbff'], ['paw', '#3b9edb', '#d5f0ff']];
 const ROOM = [['wall', 'wallpaper'], ['bed', 'bed'], ['toy', 'toy'], ['lamp', 'lamp'], ['pic', 'picture']];
 const HOUSE = [['home', 'house'], ['trees', 'tree'], ['plants', 'flowers'], ['fun', 'thing to play on'], ['sky', 'thing in the sky']];
+// Inside each house: two things for each of these rooms. The bedroom is the one made in level 2.
+const INSIDE = [['food', 'food'], ['cook', 'thing for the kitchen'], ['tub', 'bathtub'], ['wash', 'thing for the bath'], ['sofa', 'sofa'], ['enjoy', 'thing for the living room']];
+const IN_ROOMS = ['kitchen', 'bathroom', 'living room'];
 const NINE_HOURS = 9 * 60 * 60 * 1000;
 const SIB_ROUNDS = [2, 3, 3, 3];
 
 // ---------- saving ----------
 const KEY = 'caring-animals-v1';
-const fresh = () => ({ cur: 'bear', done: {}, care: {}, items: { shoes: 1, boots: 1, jacket: 1, scarf: 1 }, wear: {}, gift: 0, rooms: {}, houses: {}, sib: 0, family: false, sport: {}, mute: false, seen: false });
+const fresh = () => ({ cur: 'bear', done: {}, care: {}, items: { shoes: 1, boots: 1, jacket: 1, scarf: 1 }, wear: {}, gift: 0, rooms: {}, outside: {}, houses: {}, sib: 0, family: false, sport: {}, mute: false, seen: false });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { console.warn('Could not load save', e); }
 if (!A[S.cur]) S.cur = 'bear';
@@ -381,6 +384,26 @@ const roomArt = parts => (parts[0] != null ? PART.wall(parts[0]) : '<rect x="-20
   [4, 1, 3, 2].map(i => parts[i] != null ? `<g class="${parts.length - 1 === i ? 'pop' : ''}">${PART[ROOM[i][0]](parts[i])}</g>` : '').join('');
 const houseArt = parts => outBg + (parts[0] == null ? '<rect x="110" y="330" width="240" height="255" rx="20" fill="#fff6" stroke="#fff" stroke-width="7" stroke-dasharray="18 16"/>' : '') +
   [4, 1, 3, 0, 2].map(i => parts[i] != null ? `<g class="${parts.length - 1 === i ? 'pop' : ''}">${PART[HOUSE[i][0]](parts[i])}</g>` : '').join('');
+
+const inFloor = (wall, floor) => `<rect x="-2000" y="-2000" width="4600" height="2540" fill="${wall}"/><rect x="-2000" y="540" width="4600" height="16" fill="#fff"/><rect x="-2000" y="556" width="4600" height="1500" fill="${floor}"/>`;
+const shelf = (x, y, w) => `<rect x="${x - w / 2}" y="${y}" width="${w}" height="16" rx="8" fill="#b9753f"/>`;
+// k is the room, big and small are the two choices (or null), fresh marks the one to pop in
+const inRoomArt = (k, big, small, fresh = -1) => {
+  const part = (v, i, art) => v == null ? '' : `<g class="${fresh === i ? 'pop' : ''}">${art(v)}</g>`;
+  return [
+    () => inFloor('url(#wall1)', '#f3c98b') + im('window', 135, 200, 180) + '<path d="M62 520L50 648M238 520L250 648" stroke="#9c5f31" stroke-width="18" stroke-linecap="round"/><rect x="15" y="500" width="270" height="28" rx="14" fill="#b9753f"/>' + shelf(510, 330, 170) + part(big, 0, v => im('food-' + v, 150, 428, 150)) + part(small, 1, v => im('cook-' + v, 510, 272, 118)),
+    () => bathBg + im('mirror', 135, 170, 170) + im('toilet', 540, 555, 165) + shelf(520, 330, 150) + part(big, 0, v => im('tub-' + v, 140, 500, 290)) + part(small, 1, v => im('wash-' + v, 520, 274, 112)),
+    () => inFloor('url(#wall3)', '#d9a5d0') + im('pic-2', 120, 190, 150) + '<ellipse cx="300" cy="650" rx="270" ry="44" fill="#fff6"/>' + part(big, 0, v => im('sofa-' + v, 150, 460, 300)) + part(small, 1, v => im('enjoy-' + v, 530, 555, 160))
+  ][k]();
+};
+// the whole house opened up, so every room shows
+const openHouse = (id, parts) => {
+  const cell = (x, y, html) => `<svg x="${x}" y="${y}" width="224" height="212" viewBox="0 80 600 602" preserveAspectRatio="xMidYMax slice">${html}</svg>`;
+  const who = (key, who2, x, s, o) => stand(key, who2, x, 645, s, o);
+  return outBg + PART.sky(parts[4]) + `<g transform="translate(300 640) scale(.92) translate(-300 -640)"><path d="M300 -30L560 142H40Z" fill="#e23d75" stroke="#b02457" stroke-width="10" stroke-linejoin="round"/>${im('heart', 300, 86, 62)}<rect x="60" y="140" width="480" height="462" rx="10" fill="#fffaf0"/>` +
+    cell(70, 152, roomArt(S.rooms[id] || []) + (S.sport[id] ? trophyShelf(id) : '')) + cell(306, 152, inRoomArt(0, parts[5], parts[6])) +
+    cell(70, 378, inRoomArt(1, parts[7], parts[8])) + cell(306, 378, inRoomArt(2, parts[9], parts[10]) + who('w', id, 350, .56, { wear: wearOf(id), cls: 'hop joy' })) + '</g>' + im('plants-' + parts[2], 30, 640, 80) + im('plants-' + parts[2], 570, 640, 80);
+};
 
 // ---------- stage: pointer, timers, little effects ----------
 const stage = $('stage');
@@ -736,41 +759,65 @@ const buildMenu = lv => {
   drawLevels();
 };
 const build = (lv, id) => {
-  const parts = lv === 1 ? ROOM : HOUSE, store = lv === 1 ? S.rooms : S.houses, placed = [], a = A[id];
+  const parts = lv === 1 ? ROOM : [...HOUSE, ...INSIDE], store = lv === 1 ? S.rooms : S.houses, placed = [], a = A[id], all = parts.length;
   $('back').hidden = false;
-  const pos = lv === 1 ? [355, 640, .56] : [425, 662, .38];
   const paint = wish => {
-    const [x, y, s] = pos, bx = lv === 1 ? 350 : 400, by = lv === 1 ? 165 : 215;
-    const bubble = wish == null ? '' : `<g id="wish" class="pop"><circle cx="${bx + 5}" cy="${by + 92}" r="9" fill="#fff"/><rect x="${bx - 85}" y="${by - 85}" width="170" height="160" rx="50" fill="#fff"/>${parts[placed.length][0] === 'wall' ? `<svg x="${bx - 55}" y="${by - 60}" width="110" height="110"><rect width="110" height="110" rx="16" fill="url(#wall${wish})"/></svg>` : im(`${parts[placed.length][0]}-${wish}`, bx, by - 5, 122)}</g>`;
-    setScene((lv === 1 ? roomArt(placed) + (S.sport[id] && wish == null && placed.length === 5 ? trophyShelf(id) : '') : houseArt(placed)) + stand('w', id, x, y, s, { wear: wearOf(id) }) + bubble);
+    const n = placed.length, indoors = lv === 2 && (wish == null ? n > 5 : n >= 5), at = wish == null ? n - 1 : n;
+    const [x, y, s] = lv === 1 || indoors ? [355, 640, .56] : [425, 662, .38], bx = x === 355 ? 350 : 400, by = x === 355 ? 165 : 215;
+    const kind = wish == null ? '' : parts[n][0];
+    const bubble = wish == null ? '' : `<g id="wish" class="pop"><circle cx="${bx + 5}" cy="${by + 92}" r="9" fill="#fff"/><rect x="${bx - 85}" y="${by - 85}" width="170" height="160" rx="50" fill="#fff"/>${kind === 'wall' ? `<svg x="${bx - 55}" y="${by - 60}" width="110" height="110"><rect width="110" height="110" rx="16" fill="url(#wall${wish})"/></svg>` : im(`${kind}-${wish}`, bx, by - 5, 122)}</g>`;
+    const k = Math.floor((at - 5) / 2), first = 5 + k * 2;
+    setScene((indoors ? inRoomArt(k, placed[first], placed[first + 1], wish == null ? at - first : -1) : lv === 1 ? roomArt(placed) + (S.sport[id] && wish == null && n === 5 ? trophyShelf(id) : '') : houseArt(placed.slice(0, 5))) + stand('w', id, x, y, s, { wear: wearOf(id) }) + bubble);
   };
   const ask = () => {
     const i = placed.length, wish = rnd(4), text = `${a.name} wants this ${parts[i][1]}. Can you find it?`.replace(/this flowers(.*)it\?/, 'these flowers$1them?');
-    paint(wish); say(text, i / 5);
+    paint(wish); say(text, i / all);
     tray(shuffle([0, 1, 2, 3]).map(v => ({
       html: partIcon(parts[i][0], v), label: `${parts[i][1]} ${v + 1}`, go: () => {
         if (v !== wish) {
           // Her rule: it asks again
-          sfx.no(); cry(id); say(`Not that one! Look at the picture again.`, i / 5);
+          sfx.no(); cry(id); say(`Not that one! Look at the picture again.`, i / all);
           const h = stage.querySelector('.head'); h.classList.remove('no'); void h.getBoundingClientRect(); h.classList.add('no');
           const b = $('wish'); b.setAttribute('class', ''); void b.getBoundingClientRect(); b.setAttribute('class', 'shake');
           return;
         }
         placed.push(v); sfx.yes(); tray();
-        if (placed.length < 5) { paint(); mood('joy'); later(ask, 750); } else done();
+        const n = placed.length;
+        if (n === all) return done();
+        paint(); mood('joy');
+        if (lv === 2 && n === 5) return goInside();
+        if (lv === 2 && n > 5 && n % 2) { say(`The ${IN_ROOMS[(n - 7) / 2]} is ready!`, n / all); burst(300, 300, 9); return later(ask, 1500); }
+        later(ask, 750);
       }
     })));
   };
+  const goInside = () => {
+    if (!store[id]) { S.outside[id] = placed.slice(0, 5); save(); }
+    say('The outside is ready! Now build it inside.', 5 / all); mood('hop joy'); burst(225, 400, 10);
+    tray([{ btn: 'Go inside', go: () => { sfx.pop(); tray(); ask(); } }]);
+  };
+  const cheer = () => { for (let i = 0; i < 6; i++) later(() => burst(100 + rnd(400), 150 + rnd(350), 7), i * 170); };
   const done = () => {
-    const was = doneCount(store); store[id] = placed.slice(); save();
-    paint(); mood('hop joy'); sfx.win(); later(() => cry(id), 500); say(lv === 1 ? 'I love my room!' : 'I love my house!');
-    for (let i = 0; i < 6; i++) later(() => burst(100 + rnd(400), 150 + rnd(350), 7), i * 170);
+    const was = doneCount(store); store[id] = placed.slice(); delete S.outside[id]; save();
+    if (lv === 1) { paint(); mood('hop joy'); } else setScene(openHouse(id, placed));
+    sfx.win(); later(() => cry(id), 500); say(lv === 1 ? 'I love my room!' : 'I love my house, outside and inside!'); cheer();
     later(() => {
       if (was < ALL && doneCount(store) === ALL) modal(lv === 1 ? '<h2>All the rooms are ready!</h2><p>Now every animal wants a house.</p>' : '<h2>All the houses are ready!</h2><p>The animals miss their siblings. Can you help find them?</p>', [[lv === 1 ? 'Build houses' : 'Find siblings', () => goLevel(lv + 1)]]);
       else tray([{ btn: 'Next', go: () => buildMenu(lv) }]);
     }, 1500);
   };
-  if (store[id]) { placed.push(...store[id]); paint(); say(lv === 1 ? `${a.name}'s room` : `${a.name}'s house`); tray([{ btn: 'Make it again', go: () => { placed.length = 0; ask(); } }]); } else ask();
+  const again = { btn: 'Make it again', go: () => { placed.length = 0; ask(); } };
+  const look = inside => {
+    if (inside) setScene(openHouse(id, placed)); else { const keep = placed.splice(5); paint(); placed.push(...keep); }
+    say(`${a.name}'s house`);
+    tray([{ btn: inside ? 'Look outside' : 'Look inside', go: () => { sfx.pop(); look(!inside); } }, again]);
+  };
+  if (store[id]) {
+    placed.push(...store[id]);
+    if (lv === 1) { paint(); say(`${a.name}'s room`); tray([again]); }
+    else if (placed.length === all) look(true);
+    else { paint(); goInside(); } // houses made before there was an inside
+  } else if (lv === 2 && S.outside[id]) { placed.push(...S.outside[id]); paint(); goInside(); } else ask();
 };
 
 // ---------- siblings: look, then remember ----------
@@ -1058,10 +1105,10 @@ const modal = (html, buttons) => {
   $('modal').setAttribute('open', '');
 };
 const howTo = () => {
-  modal(`<h2>How to play</h2><ol><li>Take care of the animals and do the things on the checklist.</li><li>Every time you really take care of an animal, you get a new one and an item. You also get a present every 9 hours.</li><li>When you have cared for all of them, make everyone's room how they want it. They show you pictures!</li><li>Then build their houses how they want them.</li><li>When all the jobs are done, find and remember their siblings.</li><li>Then guess which sport they train, and help them do tricks and train. They win a trophy for their room!</li></ol>
+  modal(`<h2>How to play</h2><ol><li>Take care of the animals and do the things on the checklist.</li><li>Every time you really take care of an animal, you get a new one and an item. You also get a present every 9 hours.</li><li>When you have cared for all of them, make everyone's room how they want it. They show you pictures!</li><li>Then build their houses how they want them, outside and inside.</li><li>When all the jobs are done, find and remember their siblings.</li><li>Then guess which sport they train, and help them do tricks and train. They win a trophy for their room!</li></ol>
   <details><summary>For grown-ups</summary><wa-button id="gAll" size="s" appearance="outlined">Unlock every level</wa-button> <wa-button id="gReset" size="s" variant="danger" appearance="outlined">Start over</wa-button><p>Pictures: Microsoft Fluent Emoji (MIT). Buttons: Web Awesome (MIT). <a href="CREDITS.md">Animal sounds and credits</a></p></details>`, [['Got it!', () => {}]]);
   const twice = (id, words, go) => { let armed = false; $(id).onclick = () => { if (!armed) { armed = true; $(id).textContent = words; } else { go(); save(); closeModal(); goHome(); } }; };
-  twice('gAll', 'Tap again to unlock everything', () => ANIMALS.forEach(a => { S.care[a.id] = S.care[a.id] || 1; S.rooms[a.id] = S.rooms[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.houses[a.id] = S.houses[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.family = true; }));
+  twice('gAll', 'Tap again to unlock everything', () => ANIMALS.forEach(a => { S.care[a.id] = S.care[a.id] || 1; S.rooms[a.id] = S.rooms[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.houses[a.id] = S.houses[a.id] || Array.from({ length: HOUSE.length + INSIDE.length }, () => rnd(4)); S.family = true; }));
   twice('gReset', 'Tap again to erase the whole game', () => { S = { ...fresh(), mute: S.mute, seen: true }; });
 };
 const drawMute = () => { $('mute').innerHTML = pic(S.mute ? 'off' : 'on'); if (S.mute && talking) { talking.stop(); talking = null; } };
