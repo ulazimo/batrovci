@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Caring Animals</title>
 <meta name="claude:search" content="Caring Animals is a pet care game for kids. Brush, bathe, dress, feed and walk a bear, then unlock ten more cute shiny animals, decorate their rooms, build their houses and find their siblings in a memory game. Drawn in a soft cartoon style with big eyes.">
-<meta name="description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses and find their siblings!">
+<meta name="description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses, find their siblings and train their sports!">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Caring Animals">
-<meta property="og:description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses and find their siblings!">
+<meta property="og:description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses, find their siblings and train their sports!">
 <meta property="og:url" content="https://ulazimo.github.io/batrovci/caring-animals/">
 <meta property="og:image" content="https://ulazimo.github.io/batrovci/caring-animals/share.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -149,13 +149,16 @@ header .name{font:400 27px/1 Modak,'Baloo 2',sans-serif;white-space:nowrap;paddi
 }
 @media(max-width:620px){
  header{flex-wrap:wrap}header .name{display:block;font-size:24px;margin-right:auto}
- #levels{order:3;width:100%;margin:0}#levels wa-button{flex:1 1 auto}#levels wa-button::part(label){font-size:14px}#levels wa-button::part(base){width:100%;padding-inline:4px;gap:4px}#levels img{width:15px;height:15px}
+ #levels{order:3;width:100%;margin:0;gap:3px}#levels wa-button{flex:1 1 auto}#levels wa-button::part(label){font-size:14px}#levels wa-button::part(base){width:100%;padding-inline:4px;gap:4px}#levels img{width:15px;height:15px}
 }
-/* Rooms, houses and siblings use the whole screen */
+#tray.wait .cell{opacity:.4}
+/* Rooms, houses, siblings and sports use the whole screen */
 .wide #items,.wide #animals,.wide #list,.wide #tabs{display:none!important}
 .wide #stageWrap{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){.an,.eo,.bob,.pulse,.drop{animation:none!important}}
 .pres{display:block;width:28px;height:28px}.pres img{width:100%;height:100%;object-fit:contain;display:block}#levels wa-button::part(start){margin-inline-end:4px}
+@media(max-width:620px){#levels .lk::part(base){flex-direction:column;justify-content:center;gap:2px}#levels .lk::part(start){margin:0}}
+@media(max-height:520px){#tray{padding:6px}#tray .cell{width:62px}}
 </style>
 </head>
 <body>
@@ -234,7 +237,7 @@ const SIB_ROUNDS = [2, 3, 3, 3];
 
 // ---------- saving ----------
 const KEY = 'caring-animals-v1';
-const fresh = () => ({ cur: 'bear', done: {}, care: {}, items: { shoes: 1, boots: 1, jacket: 1, scarf: 1 }, wear: {}, gift: 0, rooms: {}, houses: {}, sib: 0, mute: false, seen: false });
+const fresh = () => ({ cur: 'bear', done: {}, care: {}, items: { shoes: 1, boots: 1, jacket: 1, scarf: 1 }, wear: {}, gift: 0, rooms: {}, houses: {}, sib: 0, family: false, sport: {}, mute: false, seen: false });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { console.warn('Could not load save', e); }
 if (!A[S.cur]) S.cur = 'bear';
@@ -244,7 +247,7 @@ const caredFor = () => ANIMALS.filter(a => S.care[a.id]).length;
 const openAnimals = () => Math.min(ANIMALS.length, 1 + caredFor());
 const doneCount = o => ANIMALS.filter(a => o[a.id]).length;
 const ALL = ANIMALS.length;
-const levelOpen = n => [true, caredFor() === ALL, doneCount(S.rooms) === ALL, doneCount(S.houses) === ALL][n];
+const levelOpen = n => [true, caredFor() === ALL, doneCount(S.rooms) === ALL, doneCount(S.houses) === ALL, S.family || S.sib >= SIB_ROUNDS.length][n];
 
 // ---------- sound ----------
 let ac;
@@ -724,12 +727,12 @@ const pick = id => {
 // ---------- levels 2 and 3 ----------
 const buildMenu = lv => {
   level = lv; job = null; document.body.classList.add('wide'); $('back').hidden = true; tray();
-  const store = lv === 1 ? S.rooms : S.houses, cols = 4;
+  const store = lv === 4 ? S.sport : lv === 1 ? S.rooms : S.houses, cols = 4;
   const at = i => ({ x: 85 + (i % cols) * 143, y: 190 + Math.floor(i / cols) * 165 });
-  setScene((lv === 1 ? roomBg.split('<ellipse')[0] : outBg) + ANIMALS.map((a, i) => { const p = at(i); return `<g class="tap" transform="translate(${p.x} ${p.y})"><rect x="-64" y="-64" width="128" height="140" rx="26" fill="#fffaf0"/><svg x="-52" y="-60" width="104" height="104" viewBox="${HEAD[a.id].tall ? '40 -55 520 520' : '85 55 430 400'}">${headArt(a)}</svg><text y="68" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}">${a.name}</text>${store[a.id] ? '<g transform="translate(46 -46)"><circle r="19" fill="#4cae5b"/><path d="M-9 0l6 7 12-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' : ''}</g>`; }).join(''), {
-    down: p => { const i = ANIMALS.findIndex((a, j) => Math.abs(p.x - at(j).x) < 66 && Math.abs(p.y - at(j).y - 6) < 72); if (i >= 0) { sfx.pop(); build(lv, ANIMALS[i].id); } }
+  setScene((lv === 2 ? outBg : roomBg.split('<ellipse')[0]) + ANIMALS.map((a, i) => { const p = at(i); return `<g class="tap" transform="translate(${p.x} ${p.y})"><rect x="-64" y="-64" width="128" height="140" rx="26" fill="#fffaf0"/><svg x="-52" y="-60" width="104" height="104" viewBox="${HEAD[a.id].tall ? '40 -55 520 520' : '85 55 430 400'}">${headArt(a)}</svg><text y="68" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}">${a.name}</text>${store[a.id] ? '<g transform="translate(46 -46)"><circle r="19" fill="#4cae5b"/><path d="M-9 0l6 7 12-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' : ''}</g>`; }).join(''), {
+    down: p => { const i = ANIMALS.findIndex((a, j) => Math.abs(p.x - at(j).x) < 66 && Math.abs(p.y - at(j).y - 6) < 72); if (i >= 0) { sfx.pop(); if (lv === 4) sportGame(ANIMALS[i].id); else build(lv, ANIMALS[i].id); } }
   });
-  say(lv === 1 ? 'Whose room will you make?' : 'Whose house will you build?', doneCount(store) / ALL);
+  say(lv === 4 ? 'Who will you train?' : lv === 1 ? 'Whose room will you make?' : 'Whose house will you build?', doneCount(store) / ALL);
   drawLevels();
 };
 const build = (lv, id) => {
@@ -739,7 +742,7 @@ const build = (lv, id) => {
   const paint = wish => {
     const [x, y, s] = pos, bx = lv === 1 ? 350 : 400, by = lv === 1 ? 165 : 215;
     const bubble = wish == null ? '' : `<g id="wish" class="pop"><circle cx="${bx + 5}" cy="${by + 92}" r="9" fill="#fff"/><rect x="${bx - 85}" y="${by - 85}" width="170" height="160" rx="50" fill="#fff"/>${parts[placed.length][0] === 'wall' ? `<svg x="${bx - 55}" y="${by - 60}" width="110" height="110"><rect width="110" height="110" rx="16" fill="url(#wall${wish})"/></svg>` : im(`${parts[placed.length][0]}-${wish}`, bx, by - 5, 122)}</g>`;
-    setScene((lv === 1 ? roomArt(placed) : houseArt(placed)) + stand('w', id, x, y, s, { wear: wearOf(id) }) + bubble);
+    setScene((lv === 1 ? roomArt(placed) + (S.sport[id] && wish == null && placed.length === 5 ? trophyShelf(id) : '') : houseArt(placed)) + stand('w', id, x, y, s, { wear: wearOf(id) }) + bubble);
   };
   const ask = () => {
     const i = placed.length, wish = rnd(4), text = `${a.name} wants this ${parts[i][1]}. Can you find it?`.replace(/this flowers(.*)it\?/, 'these flowers$1them?');
@@ -816,29 +819,202 @@ const siblingGame = () => {
   drawLevels();
 };
 const party = () => {
+  S.family = true; save();
   setScene(outBg + ANIMALS.map((a, i) => { const back = i < 6, x = back ? 55 + i * 98 : 90 + (i - 6) * 105, y = back ? 420 : 625; return stand('p' + i, a.id, x - 12, y, .24, { wear: wearOf(a.id), cls: 'joy' }) + stand('q' + i, a.id, x + 32, y + 12, .13, { cls: 'joy' }); }).join(''));
   sfx.win(); say('Every family is together! You did it!');
   every(() => burst(60 + rnd(480), 120 + rnd(380), 6), 450);
-  tray([{ btn: 'Play siblings again', go: () => { S.sib = 0; save(); siblingGame(); } }]);
+  tray([{ btn: 'Train for sports', go: () => goLevel(4) }, { btn: 'Play again', go: () => { S.sib = 0; save(); siblingGame(); } }]);
   drawLevels();
+};
+
+// ---------- level 5, sports: open the bag, guess the sport, do tricks, train, win a trophy ----------
+// clues come out of the bag one by one, and the last one gives it away
+const SPORTS = {
+  bear:     { icon: 'football',   name: 'football',       clues: ['cozysocks-1', 'goal', 'football'] },
+  deer:     { icon: 'basketball', name: 'basketball',     clues: ['runshirt', 'shoes-2', 'basketball'] },
+  panda:    { icon: 'volleyball', name: 'volleyball',     clues: ['sunglasses', 'beach', 'volleyball'] },
+  reindeer: { icon: 'skates',     name: 'ice skating',    clues: ['gloves', 'ice', 'skates'], block: 'ice' },
+  dog:      { icon: 'tennis',     name: 'tennis',         clues: ['drink', 'tshirt', 'tennis'] },
+  cat:      { icon: 'ribbon',     name: 'gymnastics',     clues: ['leotard', 'ring', 'ribbon'], block: 'ring' },
+  tiger:    { icon: 'goggles',    name: 'swimming',       clues: ['shorts', 'lifering', 'goggles'], block: 'lifering' },
+  lion:     { icon: 'ski',        name: 'skiing',         clues: ['scarf-0', 'mountain', 'ski'], block: 'pine' },
+  monkey:   { icon: 'skateboard', name: 'skateboarding',  clues: ['hat-1', 'shoes-1', 'skateboard'], block: 'cone' },
+  giraffe:  { icon: 'ballet',     name: 'dancing',        clues: ['radio', 'disco', 'ballet'], block: 'note' },
+  cheetah:  { icon: 'sled',       name: 'sledding',       clues: ['thickhat-1', 'snowman', 'sled'], block: 'rock' }
+};
+const gymBg = roomBg.split('<ellipse')[0];
+const snowBg = `<rect x="-2000" y="-2000" width="4600" height="2600" fill="#a9dcf5"/>${im('mountain', 110, 420, 330)}${im('mountain', 500, 430, 280)}${im('mountain', -260, 410, 360)}${im('mountain', 880, 410, 360)}<rect x="-2000" y="535" width="4600" height="1700" fill="#f4fbff"/>${im('pine', 20, 500, 120)}${im('pine', 585, 495, 130)}${im('pine', -190, 500, 140)}${im('pine', 800, 500, 140)}`;
+const seaBg = `<rect x="-2000" y="-2000" width="4600" height="2800" fill="#8fd8f7"/>${im('sun', 520, 60, 110)}${im('cloud', 120, 100, 170)}${im('cloud', -260, 90, 210)}${im('cloud', 880, 130, 210)}`;
+const sportBg = id => ({ football: outBg, volleyball: outBg, tennis: outBg, skateboard: outBg, skates: snowBg, ski: snowBg, sled: snowBg, goggles: seaBg }[SPORTS[id].icon] || gymBg);
+const trophyShelf = id => `<g id="shelf"><rect x="262" y="236" width="200" height="16" rx="8" fill="#b9753f"/>${im('trophy', 315, 178, 118)}${im(SPORTS[id].icon, 415, 194, 80)}</g>`;
+const MOVES = {
+  mjump:   ['jump',  [{ transform: 'none' }, { transform: 'translateY(-190px)' }, { transform: 'none' }]],
+  mspin:   ['spin',  [{ transform: 'none' }, { transform: 'translateY(-60px) rotate(180deg)' }, { transform: 'rotate(360deg)' }]],
+  mwiggle: ['wiggle', [{ transform: 'none' }, { transform: 'rotate(-16deg)' }, { transform: 'rotate(16deg)' }, { transform: 'rotate(-16deg)' }, { transform: 'none' }]],
+  mduck:   ['duck',  [{ transform: 'none' }, { transform: 'scale(1.12,.6)' }, { transform: 'none' }]]
+};
+
+const sportGame = id => {
+  const a = A[id], sp = SPORTS[id], o = { wear: wearOf(id) };
+  $('back').hidden = false;
+  const cheer = (n = 4) => { for (let i = 0; i < n; i++) later(() => burst(120 + rnd(360), 120 + rnd(320), 6), i * 170); };
+
+  // 1. Guess
+  const guess = () => {
+    let out = 0;
+    setScene(gymBg + stand('w', id, 195, 640, .52, o) + `<g id="bag" class="tap">${im('sportbag', 460, 555, 210)}</g><g id="clues"></g>`, {
+      down: p => { if (near(p, { x: 460, y: 555 }, 125)) pull(); }
+    });
+    $('bag').firstElementChild.setAttribute('class', 'pulse');
+    const pull = () => {
+      if (out >= sp.clues.length) return say(`Which sport does ${a.name} train?`, 0);
+      const c = sp.clues[out], x = 130 + out * 170; out++;
+      sfx.pop(); $('bag').setAttribute('class', 'tap shake'); later(() => $('bag').setAttribute('class', 'tap'), 800);
+      if (out === sp.clues.length) $('bag').firstElementChild.setAttribute('class', '');
+      add(`<rect x="${x - 72}" y="28" width="144" height="144" rx="34" fill="#fff"/>${im(c, x, 100, 112)}`, $('clues')).setAttribute('class', 'pop');
+      say(`Which sport does ${a.name} train?`, 0);
+    };
+    say(`Tap the bag! Guess which sport ${a.name} trains.`, 0);
+    const others = shuffle(ANIMALS.filter(b => b.id !== id)).slice(0, 3).map(b => b.id);
+    tray(shuffle([id, ...others]).map(k => ({
+      html: pic(SPORTS[k].icon), label: SPORTS[k].name, go: () => {
+        if (k === id) { tray(); scene = {}; sfx.yes(); mood('hop joy'); say(`Yes! ${a.name} trains ${sp.name}!`, .2); later(() => cry(id), 300); cheer(3); return later(() => tricks(2), 1900); }
+        sfx.no(); const h = stage.querySelector('.head'); h.classList.remove('no'); void h.getBoundingClientRect(); h.classList.add('no');
+        if (out < sp.clues.length) pull();
+        say(`Not ${SPORTS[k].name}! Look at the bag and guess again.`, 0);
+      }
+    })));
+  };
+
+  // 2. Tricks: watch, then copy
+  const tricks = len => {
+    const keys = Object.keys(MOVES), list = Array.from({ length: len }, () => keys[rnd(4)]);
+    for (let i = 1; i < len; i++) while (list[i] === list[i - 1]) list[i] = keys[rnd(4)];
+    let at = -1; // -1: the animal is showing
+    setScene(gymBg + stand('w', id, 300, 650, .66, o) + '<g id="card2"></g>');
+    const doMove = m => { stage.querySelector('#w .an').animate(MOVES[m][1], { duration: 650, easing: 'ease-in-out' }); tone(380 + keys.indexOf(m) * 110, .16, 'triangle', .13); };
+    const done = len === 2 ? .2 : .35;
+    const show = () => {
+      at = -1; $('tray').classList.add('wait'); say(`Watch ${a.name}'s trick!`, done);
+      list.forEach((m, i) => later(() => {
+        doMove(m); $('card2').innerHTML = `<g class="pop"><rect x="235" y="-10" width="130" height="130" rx="34" fill="#fff"/>${im(m, 300, 55, 96)}</g>`;
+        later(() => { $('card2').innerHTML = ''; }, 800);
+      }, 800 + i * 1050));
+      later(() => { at = 0; $('tray').classList.remove('wait'); say('Now you do it! Tap the moves.', done); }, 800 + len * 1050);
+    };
+    tray(keys.map(m => ({
+      html: pic(m), label: MOVES[m][0], go: () => {
+        if (at < 0) return;
+        doMove(m);
+        if (m !== list[at]) { at = -1; $('tray').classList.add('wait'); sfx.no(); say('Oops! Watch the trick again.', done); return later(show, 1200); }
+        at++; burst(300, 120, 4, ['star']);
+        if (at < len) return;
+        at = -1; $('tray').classList.add('wait');
+        later(() => { tray(); sfx.yes(); mood('joy'); say('Great trick!', len === 2 ? .35 : .5); cheer(3); }, 600);
+        later(() => len === 2 ? tricks(3) : sp.block ? dodge() : aim(), 2300);
+      }
+    })));
+    show();
+  };
+
+  // 3a. Ball sports: pull the line to the target and let go
+  const aim = () => {
+    const B = { x: 300, y: 585 }, TY = ['football', 'basketball'].includes(sp.icon) ? 215 : 370, friend = ANIMALS[(ANIMALS.indexOf(a) + 1) % ALL].id, need = 3;
+    const target = { football: im('goal', 0, 0, 210), basketball: `<rect x="-85" y="-105" width="170" height="120" rx="14" fill="#fff" stroke="#e23d75" stroke-width="9"/><path d="M-42 20L-26 84H26L42 20M-14 20L-8 84M14 20L8 84M-36 50H36" stroke="#fff" stroke-width="5" fill="none"/><ellipse cy="18" rx="50" ry="13" fill="none" stroke="#ff7a2e" stroke-width="11"/>` }[sp.icon] || `<g transform="translate(0 95)">${stand('friend', friend, 0, 0, .34, { wear: wearOf(friend) })}</g>`;
+    const bg = sportBg(id);
+    setScene(bg + `<g id="goal">${target}</g><path id="line" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/>` + stand('w', id, 105, 655, .38, o) + `<g id="ballS"><g class="pulse">${im(sp.icon === 'tennis' ? 'tennisball' : sp.icon, 0, 0, sp.icon === 'tennis' ? 62 : 88)}</g></g>`);
+    let hits = 0, tx = 300, clock = 0, last = performance.now(), aimAt = null, fly = null;
+    const put = (x, y, s = 1) => $('ballS').setAttribute('transform', `translate(${x} ${y}) scale(${s})`);
+    const words = () => say(hits ? `${need - hits} more to go!` : 'Drag from the ball to the target, then let go!', .5 + hits * .15);
+    const landing = p => { const k = (TY - B.y) / (p.y - B.y); return { x: B.x + (p.x - B.x) * k, y: TY }; };
+    put(B.x, B.y); words();
+    every(() => {
+      const now = performance.now(), dt = Math.min(60, now - last); last = now;
+      if (!fly) { clock += dt; tx = 300 + Math.sin(clock / 1400) * [0, 90, 130][Math.min(2, hits)]; } // it starts moving after the first point
+      $('goal').setAttribute('transform', `translate(${tx} ${TY})`);
+      if (!fly || fly.t > 1) return;
+      fly.t += dt / 520; const t = Math.min(1, fly.t);
+      put(B.x + (fly.x - B.x) * t, B.y + (fly.y - B.y) * t - Math.sin(t * Math.PI) * 70, 1 - t * .25);
+      if (t < 1) return;
+      fly.t = 2;
+      const ok = Math.abs(fly.x - tx) < 95;
+      if (ok) { hits++; sfx.yes(); burst(tx, TY, 9); mood('hop joy'); if ($('friend')) $('friend').querySelector('.an').classList.add('joy'); say('Yes!', .5 + hits * .15); } else { sfx.no(); say('So close! Try again.', .5 + hits * .15); }
+      later(() => { unmood('hop joy'); if ($('friend')) $('friend').querySelector('.an').classList.remove('joy'); if (hits >= need) return win(); fly = null; put(B.x, B.y); words(); }, 1100);
+    }, 16);
+    const draw = p => {
+      aimAt = p.y < B.y - 45 ? landing(p) : null;
+      $('line').setAttribute('d', aimAt ? `M${B.x} ${B.y}L${aimAt.x} ${aimAt.y}` : '');
+    };
+    scene = {
+      down: p => { if (!fly) draw(p); }, move: p => { if (!fly) draw(p); },
+      up: () => { $('line').setAttribute('d', ''); if (fly || !aimAt) return; fly = { x: Math.max(-150, Math.min(750, aimAt.x)), y: TY, t: 0 }; aimAt = null; sfx.pop(); }
+    };
+  };
+
+  // 3b. The other sports: tap at the right time to jump
+  const dodge = () => {
+    const X = 165, G = 635, H = 215, AIR = 1100, STAR = 310, need = 5, water = sp.icon === 'goggles';
+    const feet = n => im(n, 205, 610, 150) + im(n, 395, 610, 150);
+    const gear = { skateboard: `<g transform="rotate(45 300 632)">${im('skateboard', 300, 632, 330)}</g>`, sled: im('sled', 300, 590, 400), skates: feet('skates'), ski: feet('ski'), ballet: feet('ballet') }[sp.icon] || '';
+    setScene(sportBg(id) + `${water ? '' : im('star', STAR, 665, 58, 58, 'class="pulse"')}<g id="jumper">${stand('w', id, X, water ? G + 45 : G, .43, { ...o, noShadow: water, extra: gear })}</g><g id="block"></g>` + (water ? `<path d="M-2000 575${Array.from({ length: 46 }, (_, i) => `q25 ${i % 2 ? 22 : -22} 50 0t50 0`).join('')}V2200H-2000Z" fill="#3f9fe0" opacity=".72"/>${im('star', STAR, 612, 58, 58, 'class="pulse"')}` : ''));
+    let good = 0, bx = 720, air = -1, last = performance.now(), state = 'come', speed = 210;
+    const y0 = sp.block === 'ring' ? 600 : water ? 585 : 610, size = sp.block === 'pine' ? 120 : 100;
+    $('block').innerHTML = im(sp.block, 0, 0, size);
+    const words = () => say(good ? `${need - good} more ${need - good === 1 ? 'jump' : 'jumps'}!` : 'Tap to jump when it touches the star!', .5 + good * .09);
+    words();
+    every(() => {
+      const now = performance.now(), dt = Math.min(50, now - last); last = now;
+      if (air >= 0) { air += dt; if (air >= AIR) air = -1; }
+      const up = air < 0 ? 0 : Math.sin(air / AIR * Math.PI) * H;
+      $('jumper').setAttribute('transform', `translate(0 ${-up})`);
+      if (state === 'come') bx -= speed * dt / 1000; else if (state === 'bump') bx += 520 * dt / 1000;
+      $('block').setAttribute('transform', `translate(${bx} ${y0})`);
+      if (state === 'come' && Math.abs(bx - X) < 48 && up < 55) {
+        state = 'bump'; sfx.no(); const h = stage.querySelector('.head'); h.classList.remove('no'); void h.getBoundingClientRect(); h.classList.add('no'); say('Bump! Wait for the star, then tap.', .5 + good * .09);
+      } else if (state === 'come' && bx < X - 48) {
+        state = 'past'; good++; sfx.yes(); burst(X, 380, 6, ['star']); say(good === need ? 'You did it!' : 'Good jump!', .5 + good * .09);
+        later(() => { if (good >= need) return win(); bx = 740; speed = 210 + good * 12; state = 'come'; words(); }, 1000);
+      }
+      if (state === 'past') bx -= speed * dt / 1000;
+      if (state === 'bump' && bx > 760) { state = 'come'; words(); }
+    }, 16);
+    scene = { down: () => { if (air < 0) { air = 0; sfx.pop(); } } };
+  };
+
+  // 4. The trophy goes in its room
+  const room = pop => { setScene(roomArt(S.rooms[id] || []) + trophyShelf(id) + stand('w', id, 355, 640, .5, o)); if (pop) $('shelf').setAttribute('class', 'pop'); };
+  const win = () => {
+    const was = doneCount(S.sport); S.sport[id] = 1; save();
+    room(1); mood('hop joy'); sfx.win(); later(() => cry(id), 500); say(`${a.name} won a trophy for ${sp.name}!`, 1); cheer(6); drawLevels();
+    later(() => {
+      if (was < ALL && doneCount(S.sport) === ALL) modal('<h2>Every animal is a champion!</h2><p>All 11 trophies are in their rooms. You are the best trainer!</p>', [['Sports party', champions]]);
+      else tray([{ btn: 'Next', go: () => buildMenu(4) }]);
+    }, 1600);
+  };
+  if (S.sport[id]) { room(); say(`${a.name} is great at ${sp.name}!`); tray([{ btn: 'Train again', go: guess }]); } else guess();
+};
+const champions = () => {
+  $('back').hidden = false; tray();
+  setScene(outBg + ANIMALS.map((a, i) => { const back = i < 6, x = back ? 55 + i * 98 : 90 + (i - 6) * 105, y = back ? 420 : 625; return stand('p' + i, a.id, x - 12, y, .24, { wear: wearOf(a.id), cls: 'joy' }) + im('trophy', x + 32, y - 20, 58); }).join(''));
+  sfx.win(); say('Every animal is a champion!'); every(() => burst(60 + rnd(480), 120 + rnd(380), 6), 450);
 };
 
 const goLevel = n => {
   if (!levelOpen(n)) {
-    return toast([, `Take care of all the animals first: ${caredFor()} of ${ALL} done.`, `Make all the rooms first: ${doneCount(S.rooms)} of ${ALL} done.`, `Build all the houses first: ${doneCount(S.houses)} of ${ALL} done.`][n]);
+    return toast([, `Take care of all the animals first: ${caredFor()} of ${ALL} done.`, `Make all the rooms first: ${doneCount(S.rooms)} of ${ALL} done.`, `Build all the houses first: ${doneCount(S.houses)} of ${ALL} done.`, 'Find all the siblings first!'][n]);
   }
   sfx.pop(); closeTabs();
-  [goHome, () => buildMenu(1), () => buildMenu(2), siblingGame][n]();
+  [goHome, () => buildMenu(1), () => buildMenu(2), siblingGame, () => buildMenu(4)][n]();
 };
 
 // ---------- panels ----------
 const tray = (list = []) => {
-  const t = $('tray'); t.innerHTML = ''; t.hidden = !list.length;
+  const t = $('tray'); t.innerHTML = ''; t.className = ''; t.hidden = !list.length;
   list.forEach(o => { const b = document.createElement(o.btn ? 'wa-button' : 'button'); if (o.btn) { b.textContent = o.btn; b.setAttribute('variant', 'brand'); b.setAttribute('size', 'l'); b.setAttribute('pill', ''); } else { b.className = 'cell'; }
     if (!o.btn) { b.innerHTML = o.html; b.setAttribute('aria-label', o.label); } b.onclick = o.go; t.appendChild(b); });
 };
 const drawLevels = () => {
-  $('levels').innerHTML = ['Care', 'Rooms', 'Houses', 'Siblings'].map((n, i) => `<wa-button data-l="${i}" pill variant="${level === i ? 'warning' : 'brand'}">${levelOpen(i) ? '' : '<img slot="start" src="img/lock.webp" alt="Locked">'}${n}</wa-button>`).join('');
+  $('levels').innerHTML = ['Care', 'Rooms', 'Houses', 'Siblings', 'Sports'].map((n, i) => `<wa-button data-l="${i}" class="${levelOpen(i) ? '' : 'lk'}" pill variant="${level === i ? 'warning' : 'brand'}">${levelOpen(i) ? '' : '<img slot="start" src="img/lock.webp" alt="Locked">'}${n}</wa-button>`).join('');
 };
 const drawItems = () => {
   const w = wearOf(S.cur);
@@ -882,10 +1058,10 @@ const modal = (html, buttons) => {
   $('modal').setAttribute('open', '');
 };
 const howTo = () => {
-  modal(`<h2>How to play</h2><ol><li>Take care of the animals and do the things on the checklist.</li><li>Every time you really take care of an animal, you get a new one and an item. You also get a present every 9 hours.</li><li>When you have cared for all of them, make everyone's room how they want it. They show you pictures!</li><li>Then build their houses how they want them.</li><li>When all the jobs are done, find and remember their siblings.</li></ol>
+  modal(`<h2>How to play</h2><ol><li>Take care of the animals and do the things on the checklist.</li><li>Every time you really take care of an animal, you get a new one and an item. You also get a present every 9 hours.</li><li>When you have cared for all of them, make everyone's room how they want it. They show you pictures!</li><li>Then build their houses how they want them.</li><li>When all the jobs are done, find and remember their siblings.</li><li>Then guess which sport they train, and help them do tricks and train. They win a trophy for their room!</li></ol>
   <details><summary>For grown-ups</summary><wa-button id="gAll" size="s" appearance="outlined">Unlock every level</wa-button> <wa-button id="gReset" size="s" variant="danger" appearance="outlined">Start over</wa-button><p>Pictures: Microsoft Fluent Emoji (MIT). Buttons: Web Awesome (MIT). <a href="CREDITS.md">Animal sounds and credits</a></p></details>`, [['Got it!', () => {}]]);
   const twice = (id, words, go) => { let armed = false; $(id).onclick = () => { if (!armed) { armed = true; $(id).textContent = words; } else { go(); save(); closeModal(); goHome(); } }; };
-  twice('gAll', 'Tap again to unlock everything', () => ANIMALS.forEach(a => { S.care[a.id] = S.care[a.id] || 1; S.rooms[a.id] = S.rooms[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.houses[a.id] = S.houses[a.id] || Array.from({ length: 5 }, () => rnd(4)); }));
+  twice('gAll', 'Tap again to unlock everything', () => ANIMALS.forEach(a => { S.care[a.id] = S.care[a.id] || 1; S.rooms[a.id] = S.rooms[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.houses[a.id] = S.houses[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.family = true; }));
   twice('gReset', 'Tap again to erase the whole game', () => { S = { ...fresh(), mute: S.mute, seen: true }; });
 };
 const drawMute = () => { $('mute').innerHTML = pic(S.mute ? 'off' : 'on'); if (S.mute && talking) { talking.stop(); talking = null; } };
