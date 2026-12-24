@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Caring Animals</title>
 <meta name="claude:search" content="Caring Animals is a pet care game for kids. Brush, bathe, dress, feed and walk a bear, then unlock ten more cute shiny animals, decorate their rooms, build their houses and find their siblings in a memory game. Drawn in a soft cartoon style with big eyes.">
-<meta name="description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses, find their siblings and train their sports!">
+<meta name="description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses, find their siblings, train their sports and help them when they get lost!">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Caring Animals">
-<meta property="og:description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses, find their siblings and train their sports!">
+<meta property="og:description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses, find their siblings, train their sports and help them when they get lost!">
 <meta property="og:url" content="https://ulazimo.github.io/batrovci/caring-animals/">
 <meta property="og:image" content="https://ulazimo.github.io/batrovci/caring-animals/share.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -149,7 +149,7 @@ header .name{font:400 27px/1 Modak,'Baloo 2',sans-serif;white-space:nowrap;paddi
 }
 @media(max-width:620px){
  header{flex-wrap:wrap}header .name{display:block;font-size:24px;margin-right:auto}
- #levels{order:3;width:100%;margin:0;gap:3px}#levels wa-button{flex:1 1 auto}#levels wa-button::part(label){font-size:14px}#levels wa-button::part(base){width:100%;padding-inline:4px;gap:4px}#levels img{width:15px;height:15px}
+ #levels{order:3;width:100%;margin:0;gap:3px}#levels wa-button::part(label){font-size:13px!important}#levels wa-button{flex:1 1 auto}#levels wa-button::part(label){font-size:14px}#levels wa-button::part(base){width:100%;padding-inline:4px;gap:4px}#levels img{width:15px;height:15px}
 }
 #tray.wait .cell{opacity:.4}
 /* Rooms, houses, siblings and sports use the whole screen */
@@ -240,7 +240,7 @@ const SIB_ROUNDS = [2, 3, 3, 3];
 
 // ---------- saving ----------
 const KEY = 'caring-animals-v1';
-const fresh = () => ({ cur: 'bear', done: {}, care: {}, items: { shoes: 1, boots: 1, jacket: 1, scarf: 1 }, wear: {}, gift: 0, rooms: {}, outside: {}, houses: {}, sib: 0, family: false, sport: {}, mute: false, seen: false });
+const fresh = () => ({ cur: 'bear', done: {}, care: {}, items: { shoes: 1, boots: 1, jacket: 1, scarf: 1 }, wear: {}, gift: 0, rooms: {}, outside: {}, houses: {}, sib: 0, family: false, sport: {}, found: {}, mute: false, seen: false });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { console.warn('Could not load save', e); }
 if (!A[S.cur]) S.cur = 'bear';
@@ -250,7 +250,7 @@ const caredFor = () => ANIMALS.filter(a => S.care[a.id]).length;
 const openAnimals = () => Math.min(ANIMALS.length, 1 + caredFor());
 const doneCount = o => ANIMALS.filter(a => o[a.id]).length;
 const ALL = ANIMALS.length;
-const levelOpen = n => [true, caredFor() === ALL, doneCount(S.rooms) === ALL, doneCount(S.houses) === ALL, S.family || S.sib >= SIB_ROUNDS.length][n];
+const levelOpen = n => [true, caredFor() === ALL, doneCount(S.rooms) === ALL, doneCount(S.houses) === ALL, S.family || S.sib >= SIB_ROUNDS.length, doneCount(S.sport) === ALL][n];
 
 // ---------- sound ----------
 let ac;
@@ -750,12 +750,12 @@ const pick = id => {
 // ---------- levels 2 and 3 ----------
 const buildMenu = lv => {
   level = lv; job = null; document.body.classList.add('wide'); $('back').hidden = true; tray();
-  const store = lv === 4 ? S.sport : lv === 1 ? S.rooms : S.houses, cols = 4;
+  const store = lv === 5 ? S.found : lv === 4 ? S.sport : lv === 1 ? S.rooms : S.houses, cols = 4;
   const at = i => ({ x: 85 + (i % cols) * 143, y: 190 + Math.floor(i / cols) * 165 });
-  setScene((lv === 2 ? outBg : roomBg.split('<ellipse')[0]) + ANIMALS.map((a, i) => { const p = at(i); return `<g class="tap" transform="translate(${p.x} ${p.y})"><rect x="-64" y="-64" width="128" height="140" rx="26" fill="#fffaf0"/><svg x="-52" y="-60" width="104" height="104" viewBox="${HEAD[a.id].tall ? '40 -55 520 520' : '85 55 430 400'}">${headArt(a)}</svg><text y="68" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}">${a.name}</text>${store[a.id] ? '<g transform="translate(46 -46)"><circle r="19" fill="#4cae5b"/><path d="M-9 0l6 7 12-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' : ''}</g>`; }).join(''), {
-    down: p => { const i = ANIMALS.findIndex((a, j) => Math.abs(p.x - at(j).x) < 66 && Math.abs(p.y - at(j).y - 6) < 72); if (i >= 0) { sfx.pop(); if (lv === 4) sportGame(ANIMALS[i].id); else build(lv, ANIMALS[i].id); } }
+  setScene((lv === 5 ? PLACES.forest.bg : lv === 2 ? outBg : roomBg.split('<ellipse')[0]) + ANIMALS.map((a, i) => { const p = at(i); return `<g class="tap" transform="translate(${p.x} ${p.y})"><rect x="-64" y="-64" width="128" height="140" rx="26" fill="#fffaf0"/><svg x="-52" y="-60" width="104" height="104" viewBox="${HEAD[a.id].tall ? '40 -55 520 520' : '85 55 430 400'}">${headArt(a)}</svg><text y="68" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}">${a.name}</text>${store[a.id] ? '<g transform="translate(46 -46)"><circle r="19" fill="#4cae5b"/><path d="M-9 0l6 7 12-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' : ''}</g>`; }).join(''), {
+    down: p => { const i = ANIMALS.findIndex((a, j) => Math.abs(p.x - at(j).x) < 66 && Math.abs(p.y - at(j).y - 6) < 72); if (i >= 0) { sfx.pop(); if (lv === 5) lostGame(ANIMALS[i].id); else if (lv === 4) sportGame(ANIMALS[i].id); else build(lv, ANIMALS[i].id); } }
   });
-  say(lv === 4 ? 'Who will you train?' : lv === 1 ? 'Whose room will you make?' : 'Whose house will you build?', doneCount(store) / ALL);
+  say(lv === 5 ? 'The animals got lost! Who will you help?' : lv === 4 ? 'Who will you train?' : lv === 1 ? 'Whose room will you make?' : 'Whose house will you build?', doneCount(store) / ALL);
   drawLevels();
 };
 const build = (lv, id) => {
@@ -1043,15 +1043,179 @@ const sportGame = id => {
 const champions = () => {
   $('back').hidden = false; tray();
   setScene(outBg + ANIMALS.map((a, i) => { const back = i < 6, x = back ? 55 + i * 98 : 90 + (i - 6) * 105, y = back ? 420 : 625; return stand('p' + i, a.id, x - 12, y, .24, { wear: wearOf(a.id), cls: 'joy' }) + im('trophy', x + 32, y - 20, 58); }).join(''));
-  sfx.win(); say('Every animal is a champion!'); every(() => burst(60 + rnd(480), 120 + rnd(380), 6), 450);
+  sfx.win(); const safe = doneCount(S.found) === ALL; say(safe ? 'Everyone is safe and happy!' : 'Every animal is a champion!');
+  if (!safe) tray([{ btn: 'Oh no, they got lost!', go: () => goLevel(5) }]); every(() => burst(60 + rnd(480), 120 + rnd(380), 6), 450);
+};
+
+// ---------- level 6, lost: find food and water, find a friend, phone home, find Mom and Dad ----------
+const field = (sky, ground) => `<rect x="-2000" y="-2000" width="4600" height="2500" fill="${sky}"/><rect x="-2000" y="330" width="4600" height="1900" fill="${ground}"/>`;
+const row = (n, y, size, xs) => xs.map(x => im(n, x, y, size)).join('');
+const PLACES = {
+  forest: { name: 'in the forest', path: '#d8b98a', hedge: '#3f8f4c', hide: ['log', 'mushroom', 'herb'], extra: ['ladybug', 'butterfly'],
+    bg: field('#bfe8c9', '#6dbb62') + row('trees-2', 235, 230, [-330, -110, 110, 330, 550, 770, 990]) + row('trees-0', 270, 210, [-440, -220, 0, 220, 440, 660, 880, 1100]) },
+  snow: { name: 'on the snowy mountain', path: '#dbeefa', hedge: '#8fb7d9', hide: ['rock', 'pine', 'snowman'], extra: ['snowflake', 'bird'],
+    bg: field('#a9dcf5', '#f4fbff') + row('mountain', 215, 320, [-420, -140, 140, 420, 700, 980]) + row('pine', 310, 110, [-300, -20, 280, 580, 860]) },
+  beach: { name: 'at the beach', path: '#fff0c4', hedge: '#e0a95a', hide: ['shell', 'coconut', 'beach'], extra: ['crab', 'butterfly-1'],
+    bg: field('#8fd8f7', '#f7dfa0') + '<rect x="-2000" y="215" width="4600" height="125" fill="#3f9fe0"/>' + im('sun', 520, 60, 110) + im('cloud', 120, 100, 170) + im('cloud', 880, 130, 210) + im('cloud', -260, 90, 210) + row('trees-1', 260, 210, [-300, 25, 580, 900]) },
+  city: { name: 'in the big city', path: '#e8e4ef', hedge: '#8d8aa8', hide: ['bin', 'cardbox', 'postbox'], extra: ['mouse', 'bird'],
+    bg: field('#c9e6fb', '#c9c6d6') + row('office', 225, 240, [-420, 80, 580, 1080]) + row('shop', 235, 220, [-180, 320, 820]) + row('school', 262, 160, [-300, 200, 455, 700]) + row('road', 325, 80, [-60, 560]) }
+};
+const PLACE_OF = i => Object.values(PLACES)[i % 4];
+const lostGame = id => {
+  const a = A[id], me = ANIMALS.indexOf(a), place = PLACE_OF(me), o = { wear: wearOf(id) };
+  const friend = ANIMALS[(me + 3) % ALL];
+  const headNo = el => { const h = el && el.querySelector('.head'); if (h) { h.classList.remove('no'); void h.getBoundingClientRect(); h.classList.add('no'); } };
+  const small = (key, who, x, y, s, extra) => stand(key, who, x, y, s, { ...extra });
+  const parent = (key, x, y, s, dad) => stand(key, id, x, y, s, { cls: 'joy', wear: dad ? { head: ['hat', 1] } : { neck: ['scarf', 0] } });
+  $('back').hidden = false; tray();
+
+  const intro = () => {
+    setScene(place.bg + small('w', id, 300, 640, .6, o) + `<g class="bob">${im('question', 160, 250, 90)}${im('question', 440, 250, 90)}</g>`);
+    say(`Oh no! ${a.name} is lost ${place.name}!`, 0); later(() => cry(id), 300);
+    tray([{ btn: `Help ${a.name}`, go: () => { sfx.pop(); tray(); search(); } }]);
+  };
+
+  // 1. Survive: look behind things for food and water
+  const search = () => {
+    const need = shuffle([a.food, a.food, 'water']), spots = shuffle([[85, 440], [300, 420], [515, 440], [70, 600], [530, 600], [420, 520], [180, 520]]).slice(0, 6);
+    const inside = shuffle([...need, ...place.extra, null]), open = [];
+    let got = [];
+    const chips = () => { $('chips').innerHTML = [a.food, a.food, 'water'].map((n, i) => { const have = got.filter(g => g === n).length > (n === 'water' ? 0 : i); return `<g opacity="${have ? 1 : .4}"><circle cx="${210 + i * 90}" cy="62" r="40" fill="${have ? '#fff' : '#fffaf0'}"/>${im(n, 210 + i * 90, 62, 54)}</g>`; }).join(''); };
+    setScene(place.bg + '<g id="chips"></g>' + small('w', id, 300, 672, .34, o) + spots.map(([x, y], i) => `<g id="in${i}"></g><g id="hid${i}" class="tap">${im(place.hide[i % 3], x, y, 125)}</g>`).join(''), {
+      down: p => {
+        const i = spots.findIndex(([x, y], k) => !open.includes(k) && near(p, { x, y }, 70)); if (i < 0) return;
+        open.push(i); const [x, y] = spots[i], n = inside[i]; sfx.pop();
+        $('hid' + i).style.cssText = 'transition:transform .4s,opacity .4s;transform:translateY(-70px);opacity:0';
+        if (!n) { say('Nothing here. Keep looking!', got.length * .08); return; }
+        $('in' + i).innerHTML = `<g class="pop">${im(n, x, y, 92)}</g>`;
+        if (!need.includes(n)) { sfx.giggle(); say('Hello, little one! Keep looking for food and water.', got.length * .08); return; }
+        got.push(n); sfx.yes(); burst(x, y, 6); chips(); say(n === 'water' ? 'Clean water!' : 'Yummy food!', got.length * .08);
+        later(() => { $('in' + i).innerHTML = ''; }, 900);
+        if (got.length < 3) return;
+        scene = {};
+        later(() => { say(`${a.name} is full and strong again!`, .25); sfx.munch(); mood('hop joy'); burst(300, 520, 9, ['heart']); }, 1000);
+        later(meet, 3000);
+      }
+    });
+    chips(); say('Find food and water! Tap to look behind things.', 0);
+  };
+
+  // 2. Someone they know: look at the photo, then find that friend
+  const meet = () => {
+    setScene(place.bg + `<g class="pop"><rect x="175" y="60" width="250" height="280" rx="18" fill="#fff"/><rect x="195" y="80" width="210" height="200" rx="10" fill="#ffe3ec"/><svg x="205" y="85" width="190" height="190" viewBox="${HEAD[friend.id].tall ? '40 -55 520 520' : '85 55 430 400'}">${headArt(friend)}</svg><text x="300" y="322" text-anchor="middle" font-size="30" font-weight="800" fill="${INK}">${friend.name}</text></g>` + small('w', id, 300, 660, .42, o));
+    say(`${a.name} has a photo of a friend. Remember who it is!`, .25);
+    tray([{ btn: 'I remember!', go: () => { sfx.pop(); tray(); find(); } }]);
+  };
+  const find = () => {
+    const xs = [100, 300, 500], who = shuffle([friend, ...shuffle(ANIMALS.filter(b => b !== a && b !== friend)).slice(0, 2)]);
+    let busy = false;
+    setScene(place.bg + who.map((b, i) => `<g class="tap">${small('f' + i, b.id, xs[i], 455, .32)}</g>`).join('') + small('w', id, 300, 680, .36, o), {
+      down: p => {
+        const i = xs.findIndex(x => Math.abs(p.x - x) < 90 && p.y > 230 && p.y < 480); if (busy || i < 0) return;
+        busy = true;
+        if (who[i] !== friend) { sfx.no(); headNo($('w')); say(`That's not the friend in the photo. Try again!`, .25); return later(() => { busy = false; }, 900); }
+        sfx.yes(); cry(friend.id); burst(xs[i], 330, 10, ['heart']); ['f' + i, 'w'].forEach(k => $(k).querySelector('.an').classList.add('hop', 'joy'));
+        say(`It's ${friend.name}! ${friend.name} has a telephone.`, .45); later(note, 2300);
+      }
+    });
+    say(`Who does ${a.name} know? Tap the friend!`, .25);
+  };
+
+  // 3. Remember the number, then press it
+  const done = doneCount(S.found), len = done < 4 ? 3 : done < 8 ? 4 : 5, digits = Array.from({ length: len }, () => rnd(10));
+  const pair = () => small('w', id, 60, 690, .22, o) + small('fr', friend.id, 545, 690, .22);
+  const note = () => {
+    setScene(place.bg + `<g class="pop"><rect x="${300 - len * 45 - 30}" y="90" width="${len * 90 + 60}" height="190" rx="26" fill="#fff6c9" stroke="#e8c55a" stroke-width="6"/><text x="300" y="135" text-anchor="middle" font-size="26" font-weight="800" fill="${INK}">Mom and Dad</text>${digits.map((d, i) => `<text x="${300 + (i - (len - 1) / 2) * 90}" y="238" text-anchor="middle" font-size="100" font-weight="800" fill="#e23d75">${d}</text>`).join('')}</g>${im('phone', 300, 430, 220)}` + small('w', id, 110, 650, .4, o) + small('fr', friend.id, 490, 650, .4));
+    say('This is the family number. Remember it!', .45);
+    tray([{ btn: 'I remember!', go: () => { sfx.pop(); tray(); dial(); } }]);
+  };
+  const dial = () => {
+    const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d, i) => ({ d, x: i === 9 ? 300 : 195 + (i % 3) * 105, y: i === 9 ? 600 : 285 + Math.floor(i / 3) * 105 }));
+    let at = 0, busy = false;
+    const screen = () => { $('num').innerHTML = digits.map((d, i) => { const x = 300 + (i - (len - 1) / 2) * 62; return i < at ? `<text x="${x}" y="184" text-anchor="middle" font-size="62" font-weight="800" fill="#fff">${d}</text>` : `<circle cx="${x}" cy="163" r="9" fill="#ffffff80"/>`; }).join(''); };
+    setScene(place.bg + `<rect x="120" y="85" width="360" height="590" rx="54" fill="#e23d75"/><rect x="150" y="112" width="300" height="100" rx="28" fill="#4a2545"/><g id="num"></g>` + keys.map(k => `<g class="tap" id="k${k.d}"><circle cx="${k.x}" cy="${k.y}" r="46" fill="#fff"/><text x="${k.x}" y="${k.y + 18}" text-anchor="middle" font-size="52" font-weight="800" fill="${INK}">${k.d}</text></g>`).join('') + pair(), {
+      down: p => {
+        const k = keys.find(q => near(p, q, 52)); if (busy || !k) return;
+        tone(330 + k.d * 45, .14, 'sine', .14); $('k' + k.d).setAttribute('class', 'tap pop'); later(() => $('k' + k.d).setAttribute('class', 'tap'), 360);
+        if (k.d !== digits[at]) { busy = true; later(() => { sfx.no(); headNo($('w')); say('Wrong number! Look at it again.', .45); }, 200); return later(note, 1700); }
+        at++; screen(); if (at < len) return;
+        busy = true; say('Ring ring!', .6);
+        [500, 900, 1500, 1900].forEach(t => later(() => { tone(880, .14, 'square', .05); tone(700, .14, 'square', .05, .15); }, t));
+        later(answer, 2500);
+      }
+    });
+    screen(); say('Press the number!', .5);
+  };
+  const answer = () => {
+    setScene(place.bg + `<g class="pop"><rect x="70" y="50" width="460" height="330" rx="60" fill="#fff"/><circle cx="215" cy="410" r="18" fill="#fff"/><circle cx="195" cy="450" r="10" fill="#fff"/>${parent('mom', 200, 350, .36)}${parent('dad', 400, 350, .36, 1)}</g>` + im('phone', 330, 560, 130) + small('w', id, 160, 670, .38, o));
+    cry(id, .8); mood('joy'); $('w').querySelector('.an').classList.add('hop', 'joy');
+    say(`"${a.name}! We are coming to get you!"`, .65);
+    tray([{ btn: 'Find Mom and Dad', go: () => { sfx.pop(); tray(); maze(); } }]);
+  };
+
+  // 4. Follow the path to Mom and Dad
+  const maze = () => {
+    const N = 5, C = 108, X0 = 30, Y0 = 92, at = (c, r) => ({ x: X0 + c * C + C / 2, y: Y0 + r * C + C / 2 }), key = (c, r) => r * N + c;
+    const links = Array.from({ length: N * N }, () => new Set()), seen = new Set([key(0, N - 1)]), stack = [[0, N - 1]];
+    const sides = (c, r) => [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]].filter(([x, y]) => x >= 0 && y >= 0 && x < N && y < N);
+    while (stack.length) {
+      const [c, r] = stack[stack.length - 1], next = shuffle(sides(c, r)).find(([x, y]) => !seen.has(key(x, y)));
+      if (!next) { stack.pop(); continue; }
+      links[key(c, r)].add(key(...next)); links[key(...next)].add(key(c, r)); seen.add(key(...next)); stack.push(next);
+    }
+    const wall = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}"/>`;
+    let walls = '';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const x = X0 + c * C, y = Y0 + r * C;
+      if (c < N - 1 && !links[key(c, r)].has(key(c + 1, r))) walls += wall(x + C, y, x + C, y + C);
+      if (r < N - 1 && !links[key(c, r)].has(key(c, r + 1))) walls += wall(x, y + C, x + C, y + C);
+    }
+    const goal = at(N - 1, 0), pos = { c: 0, r: N - 1 }, S1 = .15, feet = 36;
+    setScene(place.bg + `<rect x="${X0}" y="${Y0}" width="${N * C}" height="${N * C}" rx="24" fill="${place.path}"/><g id="trail"></g><g stroke="${place.hedge}" stroke-width="20" stroke-linecap="round" fill="none"><rect x="${X0}" y="${Y0}" width="${N * C}" height="${N * C}" rx="24"/>${walls}</g>` + parent('mom', goal.x - 22, goal.y + feet, S1) + parent('dad', goal.x + 24, goal.y + feet, S1, 1) + small('w', id, at(0, N - 1).x, at(0, N - 1).y + feet, S1, o));
+    // the way through open paths from where the animal is
+    const way = to => {
+      const from = key(pos.c, pos.r), prev = { [from]: -1 }, q = [from];
+      while (q.length) { const k = q.shift(); if (k === to) break; links[k].forEach(n => { if (!(n in prev)) { prev[n] = k; q.push(n); } }); }
+      const out = []; for (let k = to; k !== from; k = prev[k]) out.unshift(k); return out;
+    };
+    let over = false;
+    const go = (p, tap) => {
+      if (over) return;
+      const c = Math.floor((p.x - X0) / C), r = Math.floor((p.y - Y0) / C); if (c < 0 || r < 0 || c >= N || r >= N) return;
+      const path = way(key(c, r)); if (!path.length) return;
+      if (path.length > 2) { if (tap) { sfx.no(); say('Follow the path, one step at a time!', .7); } return; }
+      path.forEach(k => {
+        const b = at(pos.c, pos.r); pos.c = k % N; pos.r = Math.floor(k / N); const e = at(pos.c, pos.r);
+        add(`<path d="M${b.x} ${b.y}L${e.x} ${e.y}" stroke="#ff8fb2" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 22"/>`, $('trail'));
+      });
+      const e = at(pos.c, pos.r); moveTo('w', e.x, e.y + feet, S1, 220); sfx.pop();
+      if (key(pos.c, pos.r) === N - 1) { over = true; scene = {}; later(home, 500); }
+    };
+    scene = { down: p => go(p, 1), move: p => go(p) };
+    say('Drag along the path to Mom and Dad!', .7);
+  };
+
+  // 5. Together again
+  const together = () => setScene(place.bg + parent('mom', 165, 620, .5) + parent('dad', 435, 620, .5, 1) + stand('w', id, 300, 675, .36, { ...o, cls: 'joy' }));
+  const home = () => {
+    const was = doneCount(S.found); S.found[id] = 1; save(); together();
+    stage.querySelectorAll('.an').forEach(e => e.classList.add('hop')); sfx.win(); later(() => cry(id), 500); later(() => cry(id, .75), 2200);
+    say(`${a.name} found Mom and Dad!`, 1); drawLevels();
+    for (let i = 0; i < 7; i++) later(() => burst(120 + rnd(360), 150 + rnd(350), 7, ['heart']), i * 170);
+    later(() => {
+      if (was < ALL && doneCount(S.found) === ALL) modal('<h2>Everyone is safe!</h2><p>All the animals found their Mom and Dad. You finished every level!</p>', [['Hooray!', champions]]);
+      else tray([{ btn: 'Next', go: () => buildMenu(5) }]);
+    }, 1600);
+  };
+  if (S.found[id]) { together(); say(`${a.name} is safe with Mom and Dad!`); tray([{ btn: 'Play again', go: () => { tray(); intro(); } }]); } else intro();
 };
 
 const goLevel = n => {
   if (!levelOpen(n)) {
-    return toast([, `Take care of all the animals first: ${caredFor()} of ${ALL} done.`, `Make all the rooms first: ${doneCount(S.rooms)} of ${ALL} done.`, `Build all the houses first: ${doneCount(S.houses)} of ${ALL} done.`, 'Find all the siblings first!'][n]);
+    return toast([, `Take care of all the animals first: ${caredFor()} of ${ALL} done.`, `Make all the rooms first: ${doneCount(S.rooms)} of ${ALL} done.`, `Build all the houses first: ${doneCount(S.houses)} of ${ALL} done.`, 'Find all the siblings first!', `Train all the animals first: ${doneCount(S.sport)} of ${ALL} done.`][n]);
   }
   sfx.pop(); closeTabs();
-  [goHome, () => buildMenu(1), () => buildMenu(2), siblingGame, () => buildMenu(4)][n]();
+  [goHome, () => buildMenu(1), () => buildMenu(2), siblingGame, () => buildMenu(4), () => buildMenu(5)][n]();
 };
 
 // ---------- panels ----------
@@ -1061,7 +1225,7 @@ const tray = (list = []) => {
     if (!o.btn) { b.innerHTML = o.html; b.setAttribute('aria-label', o.label); } b.onclick = o.go; t.appendChild(b); });
 };
 const drawLevels = () => {
-  $('levels').innerHTML = ['Care', 'Rooms', 'Houses', 'Siblings', 'Sports'].map((n, i) => `<wa-button data-l="${i}" class="${levelOpen(i) ? '' : 'lk'}" pill variant="${level === i ? 'warning' : 'brand'}">${levelOpen(i) ? '' : '<img slot="start" src="img/lock.webp" alt="Locked">'}${n}</wa-button>`).join('');
+  $('levels').innerHTML = ['Care', 'Rooms', 'Houses', 'Siblings', 'Sports', 'Lost'].map((n, i) => `<wa-button data-l="${i}" class="${levelOpen(i) ? '' : 'lk'}" pill variant="${level === i ? 'warning' : 'brand'}">${levelOpen(i) ? '' : '<img slot="start" src="img/lock.webp" alt="Locked">'}${n}</wa-button>`).join('');
 };
 const drawItems = () => {
   const w = wearOf(S.cur);
@@ -1105,10 +1269,10 @@ const modal = (html, buttons) => {
   $('modal').setAttribute('open', '');
 };
 const howTo = () => {
-  modal(`<h2>How to play</h2><ol><li>Take care of the animals and do the things on the checklist.</li><li>Every time you really take care of an animal, you get a new one and an item. You also get a present every 9 hours.</li><li>When you have cared for all of them, make everyone's room how they want it. They show you pictures!</li><li>Then build their houses how they want them, outside and inside.</li><li>When all the jobs are done, find and remember their siblings.</li><li>Then guess which sport they train, and help them do tricks and train. They win a trophy for their room!</li></ol>
+  modal(`<h2>How to play</h2><ol><li>Take care of the animals and do the things on the checklist.</li><li>Every time you really take care of an animal, you get a new one and an item. You also get a present every 9 hours.</li><li>When you have cared for all of them, make everyone's room how they want it. They show you pictures!</li><li>Then build their houses how they want them, outside and inside.</li><li>When all the jobs are done, find and remember their siblings.</li><li>Then guess which sport they train, and help them do tricks and train. They win a trophy for their room!</li><li>Then the animals get lost! Find food and water, find a friend, and call Mom and Dad.</li></ol>
   <details><summary>For grown-ups</summary><wa-button id="gAll" size="s" appearance="outlined">Unlock every level</wa-button> <wa-button id="gReset" size="s" variant="danger" appearance="outlined">Start over</wa-button><p>Pictures: Microsoft Fluent Emoji (MIT). Buttons: Web Awesome (MIT). <a href="CREDITS.md">Animal sounds and credits</a></p></details>`, [['Got it!', () => {}]]);
   const twice = (id, words, go) => { let armed = false; $(id).onclick = () => { if (!armed) { armed = true; $(id).textContent = words; } else { go(); save(); closeModal(); goHome(); } }; };
-  twice('gAll', 'Tap again to unlock everything', () => ANIMALS.forEach(a => { S.care[a.id] = S.care[a.id] || 1; S.rooms[a.id] = S.rooms[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.houses[a.id] = S.houses[a.id] || Array.from({ length: HOUSE.length + INSIDE.length }, () => rnd(4)); S.family = true; }));
+  twice('gAll', 'Tap again to unlock everything', () => ANIMALS.forEach(a => { S.care[a.id] = S.care[a.id] || 1; S.rooms[a.id] = S.rooms[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.houses[a.id] = S.houses[a.id] || Array.from({ length: HOUSE.length + INSIDE.length }, () => rnd(4)); S.sport[a.id] = S.sport[a.id] || 1; S.family = true; }));
   twice('gReset', 'Tap again to erase the whole game', () => { S = { ...fresh(), mute: S.mute, seen: true }; });
 };
 const drawMute = () => { $('mute').innerHTML = pic(S.mute ? 'off' : 'on'); if (S.mute && talking) { talking.stop(); talking = null; } };
