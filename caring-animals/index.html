@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Caring Animals</title>
 <meta name="claude:search" content="Caring Animals is a pet care game for kids. Brush, bathe, dress, feed and walk a bear, then unlock ten more cute shiny animals, decorate their rooms, build their houses and find their siblings in a memory game. Drawn in a soft cartoon style with big eyes.">
-<meta name="description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses, find their siblings, train their sports and help them when they get lost!">
+<meta name="description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses, find their siblings, train their sports, help them when they get lost and have a birthday party!">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Caring Animals">
-<meta property="og:description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses, find their siblings, train their sports and help them when they get lost!">
+<meta property="og:description" content="Brush, bathe, dress, feed and play with cute animals. Then build their rooms and houses, find their siblings, train their sports, help them when they get lost and have a birthday party!">
 <meta property="og:url" content="https://ulazimo.github.io/batrovci/caring-animals/">
 <meta property="og:image" content="https://ulazimo.github.io/batrovci/caring-animals/share.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -157,7 +157,9 @@ header .name{font:400 27px/1 Modak,'Baloo 2',sans-serif;white-space:nowrap;paddi
 .wide #stageWrap{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){.an,.eo,.bob,.pulse,.drop{animation:none!important}}
 .pres{display:block;width:28px;height:28px}.pres img{width:100%;height:100%;object-fit:contain;display:block}#levels wa-button::part(start){margin-inline-end:4px}
-@media(max-width:620px){#levels .lk::part(base){flex-direction:column;justify-content:center;gap:2px}#levels .lk::part(start){margin:0}}
+/* Level buttons: a picture with a small name under it */
+#levels .ti{width:26px;height:26px}#levels wa-button::part(base){flex-direction:column;justify-content:center;gap:1px;height:56px;min-width:64px;padding-inline:8px}#levels wa-button::part(start){margin:0}#levels wa-button::part(label){font-size:13px!important}
+@media(max-width:620px){#levels{gap:2px!important}#levels wa-button{flex:1 1 0!important}#levels .ti{width:24px;height:24px}#levels wa-button::part(base){min-width:0;width:100%;padding-inline:0!important;height:52px;border-radius:16px}#levels wa-button::part(label){font-size:11px!important;letter-spacing:-.2px}}
 @media(max-height:520px){#tray{padding:6px}#tray .cell{width:62px}}
 </style>
 </head>
@@ -240,7 +242,7 @@ const SIB_ROUNDS = [2, 3, 3, 3];
 
 // ---------- saving ----------
 const KEY = 'caring-animals-v1';
-const fresh = () => ({ cur: 'bear', done: {}, care: {}, items: { shoes: 1, boots: 1, jacket: 1, scarf: 1 }, wear: {}, gift: 0, rooms: {}, outside: {}, houses: {}, sib: 0, family: false, sport: {}, found: {}, mute: false, seen: false });
+const fresh = () => ({ cur: 'bear', done: {}, care: {}, items: { shoes: 1, boots: 1, jacket: 1, scarf: 1 }, wear: {}, gift: 0, rooms: {}, outside: {}, houses: {}, sib: 0, family: false, sport: {}, found: {}, bday: {}, mute: false, seen: false });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { console.warn('Could not load save', e); }
 if (!A[S.cur]) S.cur = 'bear';
@@ -250,7 +252,7 @@ const caredFor = () => ANIMALS.filter(a => S.care[a.id]).length;
 const openAnimals = () => Math.min(ANIMALS.length, 1 + caredFor());
 const doneCount = o => ANIMALS.filter(a => o[a.id]).length;
 const ALL = ANIMALS.length;
-const levelOpen = n => [true, caredFor() === ALL, doneCount(S.rooms) === ALL, doneCount(S.houses) === ALL, S.family || S.sib >= SIB_ROUNDS.length, doneCount(S.sport) === ALL][n];
+const levelOpen = n => [true, caredFor() === ALL, doneCount(S.rooms) === ALL, doneCount(S.houses) === ALL, S.family || S.sib >= SIB_ROUNDS.length, doneCount(S.sport) === ALL, doneCount(S.found) === ALL][n];
 
 // ---------- sound ----------
 let ac;
@@ -750,12 +752,12 @@ const pick = id => {
 // ---------- levels 2 and 3 ----------
 const buildMenu = lv => {
   level = lv; job = null; document.body.classList.add('wide'); $('back').hidden = true; tray();
-  const store = lv === 5 ? S.found : lv === 4 ? S.sport : lv === 1 ? S.rooms : S.houses, cols = 4;
+  const store = lv === 6 ? S.bday : lv === 5 ? S.found : lv === 4 ? S.sport : lv === 1 ? S.rooms : S.houses, cols = 4;
   const at = i => ({ x: 85 + (i % cols) * 143, y: 190 + Math.floor(i / cols) * 165 });
-  setScene((lv === 5 ? PLACES.forest.bg : lv === 2 ? outBg : roomBg.split('<ellipse')[0]) + ANIMALS.map((a, i) => { const p = at(i); return `<g class="tap" transform="translate(${p.x} ${p.y})"><rect x="-64" y="-64" width="128" height="140" rx="26" fill="#fffaf0"/><svg x="-52" y="-60" width="104" height="104" viewBox="${HEAD[a.id].tall ? '40 -55 520 520' : '85 55 430 400'}">${headArt(a)}</svg><text y="68" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}">${a.name}</text>${store[a.id] ? '<g transform="translate(46 -46)"><circle r="19" fill="#4cae5b"/><path d="M-9 0l6 7 12-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' : ''}</g>`; }).join(''), {
-    down: p => { const i = ANIMALS.findIndex((a, j) => Math.abs(p.x - at(j).x) < 66 && Math.abs(p.y - at(j).y - 6) < 72); if (i >= 0) { sfx.pop(); if (lv === 5) lostGame(ANIMALS[i].id); else if (lv === 4) sportGame(ANIMALS[i].id); else build(lv, ANIMALS[i].id); } }
+  setScene((lv === 6 ? partyBg : lv === 5 ? PLACES.forest.bg : lv === 2 ? outBg : roomBg.split('<ellipse')[0]) + ANIMALS.map((a, i) => { const p = at(i); return `<g class="tap" transform="translate(${p.x} ${p.y})"><rect x="-64" y="-64" width="128" height="140" rx="26" fill="#fffaf0"/><svg x="-52" y="-60" width="104" height="104" viewBox="${HEAD[a.id].tall ? '40 -55 520 520' : '85 55 430 400'}">${headArt(a)}</svg><text y="68" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}">${a.name}</text>${store[a.id] ? '<g transform="translate(46 -46)"><circle r="19" fill="#4cae5b"/><path d="M-9 0l6 7 12-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' : ''}</g>`; }).join(''), {
+    down: p => { const i = ANIMALS.findIndex((a, j) => Math.abs(p.x - at(j).x) < 66 && Math.abs(p.y - at(j).y - 6) < 72); if (i >= 0) { sfx.pop(); if (lv === 6) birthdayGame(ANIMALS[i].id); else if (lv === 5) lostGame(ANIMALS[i].id); else if (lv === 4) sportGame(ANIMALS[i].id); else build(lv, ANIMALS[i].id); } }
   });
-  say(lv === 5 ? 'The animals got lost! Who will you help?' : lv === 4 ? 'Who will you train?' : lv === 1 ? 'Whose room will you make?' : 'Whose house will you build?', doneCount(store) / ALL);
+  say(lv === 6 ? 'Whose sibling has a birthday?' : lv === 5 ? 'The animals got lost! Who will you help?' : lv === 4 ? 'Who will you train?' : lv === 1 ? 'Whose room will you make?' : 'Whose house will you build?', doneCount(store) / ALL);
   drawLevels();
 };
 const build = (lv, id) => {
@@ -1043,7 +1045,7 @@ const sportGame = id => {
 const champions = () => {
   $('back').hidden = false; tray();
   setScene(outBg + ANIMALS.map((a, i) => { const back = i < 6, x = back ? 55 + i * 98 : 90 + (i - 6) * 105, y = back ? 420 : 625; return stand('p' + i, a.id, x - 12, y, .24, { wear: wearOf(a.id), cls: 'joy' }) + im('trophy', x + 32, y - 20, 58); }).join(''));
-  sfx.win(); const safe = doneCount(S.found) === ALL; say(safe ? 'Everyone is safe and happy!' : 'Every animal is a champion!');
+  sfx.win(); const safe = doneCount(S.found) === ALL; say(doneCount(S.bday) === ALL ? 'You finished every level!' : safe ? 'Everyone is safe and happy!' : 'Every animal is a champion!');
   if (!safe) tray([{ btn: 'Oh no, they got lost!', go: () => goLevel(5) }]); every(() => burst(60 + rnd(480), 120 + rnd(380), 6), 450);
 };
 
@@ -1203,19 +1205,222 @@ const lostGame = id => {
     say(`${a.name} found Mom and Dad!`, 1); drawLevels();
     for (let i = 0; i < 7; i++) later(() => burst(120 + rnd(360), 150 + rnd(350), 7, ['heart']), i * 170);
     later(() => {
-      if (was < ALL && doneCount(S.found) === ALL) modal('<h2>Everyone is safe!</h2><p>All the animals found their Mom and Dad. You finished every level!</p>', [['Hooray!', champions]]);
+      if (was < ALL && doneCount(S.found) === ALL) modal('<h2>Everyone is safe!</h2><p>All the animals found their Mom and Dad. And now it is their siblings\' birthday!</p>', [['Birthday time', () => goLevel(6)]]);
       else tray([{ btn: 'Next', go: () => buildMenu(5) }]);
     }, 1600);
   };
   if (S.found[id]) { together(); say(`${a.name} is safe with Mom and Dad!`); tray([{ btn: 'Play again', go: () => { tray(); intro(); } }]); } else intro();
 };
 
+// ---------- level 7, birthday: peek in the bag, buy the present, fix the problem, have a party ----------
+const GIFTS = ['teddy', 'car', 'dino', 'yoyo'];
+const shopBg = inFloor('#fbe3b6', '#d99a5e') + Array.from({ length: 24 }, (_, i) => `<path d="M${-1900 + i * 200} -2000V-60a50 50 0 0 0 100 0V-2000Z" fill="#e23d75"/><path d="M${-1800 + i * 200} -2000V-60a50 50 0 0 0 100 0V-2000Z" fill="#fff"/>`).join('');
+const partyBg = roomBg.split('<ellipse')[0] + `<path d="M-900 40Q-600 150 -300 40T300 40T900 40T1500 40" stroke="#fff" stroke-width="5" fill="none"/>` + Array.from({ length: 24 }, (_, i) => `<path d="M${-880 + i * 100} ${i % 6 < 3 ? 70 : 20}h54l-27 54z" fill="${COLORS[i % 4][0]}"/>`).join('');
+const CREAMS = ['#ff9ec0', '#fff6e6', '#8a5232', '#9fdcf7'];
+const FRUITS = ['strawberry', 'cherry', 'berry', 'star'];
+const cakeArt = (cream, fruit, lit) => `<ellipse cy="150" rx="190" ry="24" fill="#fff"/><rect x="-150" y="50" width="300" height="100" rx="18" fill="#eebd7a"/><rect x="-105" y="-40" width="210" height="100" rx="18" fill="#eebd7a"/>` +
+  (cream == null ? '' : `<path d="M-150 88V66q0-18 18-18H132q18 0 18 18V88q-19 26-38 0-19 26-37 0-19 26-38 0-19 26-37 0-19 26-38 0-19 26-37 0-19 26-38 0-18 26-37 0Z" fill="${CREAMS[cream]}"/><path d="M-105 0V-24q0-18 18-18H87q18 0 18 18V0q-18 26-35 0-18 26-35 0-18 26-35 0-18 26-35 0-18 26-35 0-18 26-35 0Z" fill="${CREAMS[cream]}"/>`) +
+  (fruit == null ? '' : [-128, 128].map(x => im(FRUITS[fruit], x, 30, 46)).join('') + [-78, -26, 26, 78].map(x => im(FRUITS[fruit], x, 108, 38)).join('')) +
+  (lit ? lit.map((on, i) => { const x = -66 + i * 44; return `<rect x="${x - 7}" y="-98" width="14" height="60" rx="6" fill="${COLORS[i][0]}"/>${on ? `<g id="fl${i}" class="pulse">${im('flame', x, -118, 46)}</g>` : ''}`; }).join('') : '');
+const giftBox = (paper, bow) => `<rect x="-95" y="-70" width="190" height="170" rx="14" fill="${paper == null ? '#fff' : `url(#wall${paper})`}" stroke="#4a254533" stroke-width="4"/>` + (bow == null ? '' : `<rect x="-14" y="-70" width="28" height="170" fill="${COLORS[bow][0]}"/>${im('bow-' + bow, 0, -88, 130)}`);
+
+const birthdayGame = id => {
+  const a = A[id], me = ANIMALS.indexOf(a), friend = ANIMALS[(me + 5) % ALL], o = { wear: wearOf(id) };
+  const kind = GIFTS[me % 4], color = rnd(4), gift = `gift-${kind}-${color}`, problem = ['forgot', 'coins', 'soldout'][me % 3];
+  const made = {};
+  $('back').hidden = false; tray();
+  const who = (x, y, s, extra) => stand('w', id, x, y, s, { ...o, ...extra }), sib = (x, y, s, extra) => stand('sib', id, x, y, s, { cls: 'joy', ...extra });
+  const next = (t, go) => tray([{ btn: t, go: () => { sfx.pop(); tray(); go(); } }]);
+  const headNo = () => { const h = stage.querySelector('.head'); h.classList.remove('no'); void h.getBoundingClientRect(); h.classList.add('no'); };
+  const cheer = (n = 4) => { for (let i = 0; i < n; i++) later(() => burst(120 + rnd(360), 150 + rnd(320), 6), i * 170); };
+
+  // 1. Peek inside the bag
+  const intro = () => {
+    setScene(gymBg + who(200, 645, .54) + sib(430, 645, .34) + im('cake', 430, 330, 110, 110, 'class="pop"'));
+    say(`It's the birthday of ${a.name}'s sibling!`, 0); later(() => cry(id, 1.35), 300);
+    next('Find a present', () => peek(shop));
+  };
+  const peek = then => {
+    let busy = false;
+    setScene(gymBg + who(130, 650, .4) + `<g id="in"></g><g id="bag" class="tap"><g class="pulse">${im('giftbag', 370, 500, 300)}</g></g>`, {
+      down: p => {
+        if (busy || !near(p, { x: 370, y: 490 }, 170)) return;
+        busy = true; sfx.pop(); tray();
+        $('in').innerHTML = `<g class="pop">${im(gift, 330, 275, 190)}</g>`; say('This is what they like! Remember it.', .08);
+        later(() => { $('in').innerHTML = ''; busy = false; say('Do you remember? You can peek again.', .08); next('Go to the shop', then); }, 2200);
+      }
+    });
+    say("Peek inside the sibling's bag!", .05);
+  };
+
+  // 2. The shop, and its problem
+  const shop = () => {
+    const many = problem === 'forgot' ? [...[0, 1, 2, 3].map(c => [kind, c]), ...[0, 1, 2, 3].map(c => [GIFTS[(me + 1) % 4], c])] : [0, 1, 2, 3].map(c => [kind, c]);
+    const list = shuffle(many), two = list.length > 4, at = i => ({ x: 105 + (i % 4) * 130, y: i < 4 ? (two ? 130 : 210) : 310 });
+    let busy = false;
+    setScene(shopBg + (two ? shelf(300, 190, 560) + shelf(300, 370, 560) : shelf(300, 272, 560)) + list.map(([k, c], i) => `<g id="g${i}" class="tap">${im(`gift-${k}-${c}`, at(i).x, at(i).y, 112)}</g>`).join('') + who(300, 665, .4), {
+      down: p => {
+        const i = list.findIndex((_, j) => near(p, at(j), 66)); if (busy || i < 0) return;
+        busy = true;
+        if (`gift-${list[i].join('-')}` !== gift) {
+          sfx.no(); headNo(); $('g' + i).setAttribute('class', 'tap shake');
+          if (problem === 'forgot') { say(`Oh no! ${a.name} forgot which one!`, .12); return later(friendHelps, 1500); }
+          say('Hmm, not that one. Think about the bag!', .12); return later(() => { busy = false; $('g' + i).setAttribute('class', 'tap'); next('Peek again', () => peek(shop)); }, 900);
+        }
+        tray(); sfx.yes(); burst(at(i).x, at(i).y, 7); mood('joy');
+        if (problem === 'coins') { say('Yes! But there are not enough coins!', .2); return later(broke, 1700); }
+        if (problem === 'soldout') { say('Yes! But oh no...', .2); return later(soldOut, 1300); }
+        say('Yes, this is the one!', .2); later(bought, 1500);
+      }
+    });
+    say(problem === 'forgot' ? 'So many! Which one was in the bag?' : 'Which one was in the bag?', .12);
+  };
+  const friendHelps = () => {
+    setScene(shopBg + who(160, 650, .44) + stand('fr', friend.id, 440, 650, .44) + `<g class="pop"><rect x="335" y="70" width="210" height="200" rx="56" fill="#fff"/><circle cx="440" cy="290" r="13" fill="#fff"/>${im(gift, 440, 170, 150)}</g>`);
+    cry(friend.id); say(`${friend.name} helps: "It was this one!"`, .12); next('Thank you!', shop);
+  };
+  const bought = () => { setScene(shopBg + who(300, 655, .52, { cls: 'joy' }) + `<g class="pop">${im(gift, 300, 200, 200)}</g>`); mood('hop'); sfx.win(); cheer(); say(`${a.name} has the present!`, .5); next('Wrap it', wrap); };
+
+  // not enough coins: help in the shop, or look for coins
+  const PRICE = 5; let coins = 2;
+  const purse = () => Array.from({ length: PRICE }, (_, i) => `<g opacity="${i < coins ? 1 : .3}">${im('coin', 140 + i * 80, 60, 66)}</g>`).join('');
+  const broke = () => {
+    setScene(shopBg + `<g id="purse">${purse()}</g>${im(gift, 300, 220, 170)}` + who(300, 665, .44)); headNo();
+    say(`It costs ${PRICE} coins, but ${a.name} has ${coins}.`, .2);
+    tray([{ btn: 'Help in the shop', go: () => { sfx.pop(); tray(); work(); } }, { btn: 'Look for coins', go: () => { sfx.pop(); tray(); hunt(); } }]);
+  };
+  const earned = () => { coins = PRICE; setScene(shopBg + `<g class="pop">${purse()}</g>` + im(gift, 300, 220, 170) + who(300, 665, .44, { cls: 'joy' })); sfx.win(); cheer(3); say('Now there are enough coins!', .45); next('Buy it', bought); };
+  const work = () => {
+    const kinds = [['banana', ['carrot', 'fish', 'strawberry']], ['shirt-0', ['hat-1', 'shoes-2', 'scarf-3']], ['ball', ['gift-yoyo-0', 'football', 'toy-0']]];
+    const jobs = shuffle([0, 1, 2]).map(k => [k, kinds[k][1][rnd(3)]]), xs = [105, 300, 495]; let n = 0, busy = false;
+    const show = () => { $('thing').innerHTML = `<g class="pop">${im(jobs[n][1], 300, 480, 150)}</g>`; };
+    setScene(shopBg + `<g id="purse">${purse()}</g>` + xs.map((x, k) => `<g id="sh${k}" class="tap"><rect x="${x - 88}" y="130" width="176" height="210" rx="20" fill="#b9753f"/><rect x="${x - 74}" y="144" width="148" height="182" rx="12" fill="#fff3d9"/>${im(kinds[k][0], x, 230, 104)}</g>`).join('') + '<g id="thing"></g>' + who(80, 690, .26), {
+      down: p => {
+        const k = xs.findIndex(x => Math.abs(p.x - x) < 92 && p.y > 110 && p.y < 370); if (busy || k < 0) return;
+        if (k !== jobs[n][0]) { sfx.no(); $('sh' + k).setAttribute('class', 'tap shake'); later(() => $('sh' + k).setAttribute('class', 'tap'), 800); return say('Not that shelf! Look at the picture on it.', .2 + n * .08); }
+        busy = true; sfx.yes(); burst(xs[k], 230, 6); coins++; n++; $('purse').innerHTML = purse(); $('thing').innerHTML = ''; say('Well done! You get a coin.', .2 + n * .08);
+        later(() => { if (n >= 3) return earned(); busy = false; show(); }, 1000);
+      }
+    });
+    show(); say('Where does it go? Tap the right shelf.', .2);
+  };
+  const hunt = () => {
+    const P = PLACES.city, spots = shuffle([[85, 440], [300, 420], [515, 440], [70, 600], [530, 600], [420, 520], [180, 520]]).slice(0, 6), inside = shuffle(['coin', 'coin', 'coin', 'mouse', 'bird', 'butterfly']), open = [];
+    setScene(P.bg + `<g id="purse">${purse()}</g>` + who(300, 672, .34) + spots.map(([x, y], i) => `<g id="in${i}"></g><g id="hid${i}" class="tap">${im(P.hide[i % 3], x, y, 125)}</g>`).join(''), {
+      down: p => {
+        const i = spots.findIndex(([x, y], k) => !open.includes(k) && near(p, { x, y }, 70)); if (i < 0 || coins >= PRICE) return;
+        open.push(i); const [x, y] = spots[i]; sfx.pop(); $('hid' + i).style.cssText = 'transition:transform .4s,opacity .4s;transform:translateY(-70px);opacity:0';
+        $('in' + i).innerHTML = `<g class="pop">${im(inside[i], x, y, 88)}</g>`;
+        if (inside[i] !== 'coin') { sfx.giggle(); return say('Hello! Keep looking for coins.', .2 + (coins - 2) * .08); }
+        coins++; sfx.yes(); burst(x, y, 6, ['star']); $('purse').innerHTML = purse(); say('A coin!', .2 + (coins - 2) * .08); later(() => { $('in' + i).innerHTML = ''; }, 800);
+        if (coins >= PRICE) later(earned, 1200);
+      }
+    });
+    say('Look for coins in the city!', .2);
+  };
+
+  // sold out: a friend knows how to make it
+  const soldOut = () => {
+    setScene(shopBg + shelf(300, 272, 560) + `<g opacity=".25">${im(gift, 300, 205, 130)}</g><g class="pop">${im('soldout', 300, 205, 150)}</g>` + who(170, 660, .42) + stand('fr', friend.id, 440, 660, .42)); headNo(); sfx.no();
+    later(() => { cry(friend.id); say(`${friend.name}: "Let's make it ourselves!"`, .2); next('Make it', puzzle); }, 1600);
+    say('It is sold out! Someone bought the last one.', .2);
+  };
+  const puzzle = () => {
+    const Q = 130, X0 = 170, Y0 = 70, slot = i => ({ x: X0 + (i % 2) * Q + Q / 2, y: Y0 + Math.floor(i / 2) * Q + Q / 2 }), homes = shuffle([90, 230, 370, 510]).map(x => ({ x, y: 560 })), at = homes.map(h => ({ ...h })), fixed = [];
+    const piece = i => `<g id="pc${i}" class="tap"><svg x="${-Q / 2}" y="${-Q / 2}" width="${Q}" height="${Q}" viewBox="${(i % 2) * 100} ${Math.floor(i / 2) * 100} 100 100"><rect width="200" height="200" fill="#fff"/>${im(gift, 100, 100, 180)}</svg><rect x="${-Q / 2}" y="${-Q / 2}" width="${Q}" height="${Q}" rx="8" fill="none" stroke="#e23d75" stroke-width="5"/></g>`;
+    setScene(gymBg + `<rect x="${X0 - 12}" y="${Y0 - 12}" width="${Q * 2 + 24}" height="${Q * 2 + 24}" rx="18" fill="#fffaf0"/><g opacity=".18">${im(gift, X0 + Q, Y0 + Q, Q * 1.8)}</g><g id="pcs">${[0, 1, 2, 3].map(piece).join('')}</g>`);
+    const put = i => $('pc' + i).setAttribute('transform', `translate(${at[i].x} ${at[i].y})`); [0, 1, 2, 3].forEach(put);
+    let hold = -1;
+    const drop = () => {
+      if (hold < 0) return; const i = hold; hold = -1;
+      if (!near(at[i], slot(i), 75)) { if ([0, 1, 2, 3].some(k => near(at[i], slot(k), 60))) { sfx.no(); say('Try another place!', .22 + fixed.length * .05); } at[i] = { ...homes[i] }; return put(i); }
+      at[i] = slot(i); put(i); fixed.push(i); sfx.yes(); burst(at[i].x, at[i].y, 5, ['star']); say('It fits!', .22 + fixed.length * .05);
+      if (fixed.length === 4) { scene = {}; later(decorate, 900); }
+    };
+    scene = {
+      down: p => { hold = [0, 1, 2, 3].findIndex(i => !fixed.includes(i) && near(p, at[i], 80)); if (hold >= 0) { $('pcs').appendChild($('pc' + hold)); at[hold] = p; put(hold); sfx.pop(); } },
+      move: p => { if (hold >= 0) { at[hold] = p; put(hold); } }, up: drop
+    };
+    say('Drag the pieces together!', .22);
+  };
+  const decorate = () => {
+    let n = 0;
+    setScene(gymBg + im(gift, 300, 300, 330) + '<g id="st"></g>', { down: p => {
+      if (!near(p, { x: 300, y: 300 }, 190) || n >= 5) return;
+      add(im(['heart', 'star', 'flower', 'paw', 'heart'][n], p.x, p.y, 56), $('st')).setAttribute('class', 'pop'); n++; sfx.pop(); say(n < 5 ? `${5 - n} more!` : 'Beautiful!', .42 + n * .015);
+      if (n === 5) { sfx.win(); cheer(3); later(() => next('Wrap it', wrap), 900); }
+    } });
+    say('Decorate it! Tap to put on 5 stickers.', .42);
+  };
+
+  // 3. Wrap, bake, decorate: these are free choices
+  const choose = (label, html, go) => tray([0, 1, 2, 3].map(v => ({ html: html(v), label: `${label} ${v + 1}`, go: () => { sfx.yes(); tray(); go(v); } })));
+  const wrap = () => {
+    const box = (bow) => setScene(gymBg + `<g transform="translate(300 360) scale(1.7)"><g class="pop">${giftBox(made.paper, bow)}</g></g>`);
+    setScene(gymBg + im(gift, 300, 340, 260)); say('Pick the paper!', .52);
+    choose('paper', v => partIcon('wall', v), v => { made.paper = v; box(); say('Now pick the ribbon!', .56);
+      choose('ribbon', c => pic('bow-' + c), c => { made.bow = c; box(c); burst(300, 200, 8); say('What a present!', .6); later(() => next('Make the cake', bake), 700); }); });
+  };
+  const cake = (x, y, s, lit) => `<g transform="translate(${x} ${y}) scale(${s})">${cakeArt(made.cream, made.fruit, lit)}</g>`;
+  const bake = () => {
+    setScene(gymBg + cake(300, 380, 1.5)); say('Pick the cream!', .62);
+    choose('cream', v => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 72q0-20 20-22-2-22 18-26 22 4 18 26 20 2 20 22 0 14-14 14H26Q12 86 12 72Z" fill="${CREAMS[v]}" stroke="#4a254533" stroke-width="3"/></svg>`, v => { made.cream = v; setScene(gymBg + cake(300, 380, 1.5)); burst(300, 330, 6); say('What goes on top?', .66);
+      choose('topping', f => pic(FRUITS[f]), f => { made.fruit = f; setScene(gymBg + cake(300, 380, 1.5, [0, 0, 0, 0])); burst(300, 300, 8); say('Yummy cake!', .7); later(() => next('Hang balloons', balloons), 700); }); });
+  };
+  const SPOTS = [[70, 190], [185, 130], [300, 185], [415, 130], [530, 190]];
+  const hung = upTo => SPOTS.slice(0, upTo).map(([x, y], i) => im('balloon-' + i % 4, x, y + 25, 130)).join('');
+  const balloons = () => {
+    let n = 0;
+    setScene(partyBg + '<g id="bl"></g>' + SPOTS.map(([x, y], i) => `<circle id="bs${i}" class="tap" cx="${x}" cy="${y}" r="44" fill="#fff6" stroke="#fff" stroke-width="6" stroke-dasharray="14 12"/>`).join('') + who(300, 660, .44), {
+      down: p => {
+        const i = SPOTS.findIndex(([x, y], k) => $('bs' + k) && near(p, { x, y }, 65)); if (i < 0) return;
+        $('bs' + i).remove(); add(im('balloon-' + i % 4, SPOTS[i][0], SPOTS[i][1] + 25, 130), $('bl')).setAttribute('class', 'pop'); n++; tone(400 + n * 90, .15, 'triangle', .14);
+        if (n < 5) return say(`${5 - n} more!`, .72 + n * .02);
+        scene = {}; say('The room is ready!', .84); mood('joy'); later(() => next('Start the party', party7), 700);
+      }
+    });
+    say('Hang the balloons! Tap the circles.', .72);
+  };
+
+  // 4. The party
+  const party7 = () => {
+    const lit = [1, 1, 1, 1]; let out = 0, ready = false;
+    setScene(partyBg + hung(5) + who(95, 640, .36, { cls: 'joy' }) + sib(505, 640, .32) + cake(300, 520, .95, lit), {
+      down: p => {
+        if (!ready) return;
+        const i = [0, 1, 2, 3].findIndex(k => $('fl' + k) && near(p, { x: 300 + (-66 + k * 44) * .95, y: 520 - 105 * .95 }, 34)); if (i < 0) return;
+        $('fl' + i).remove(); out++; tone(900, .2, 'sine', .12, 0, 300); if (out < 4) return say(`${4 - out} more!`, .9 + out * .02);
+        scene = {}; sfx.yes(); cheer(3); later(open, 1200);
+      }
+    });
+    say('Happy birthday to you!', .88);
+    [392, 392, 440, 392, 523, 494, 392, 392, 440, 392, 587, 523].forEach((f, i) => tone(f, .34, 'triangle', .13, [0, .25, .5, 1, 1.5, 2, 3, 3.25, 3.5, 4, 4.5, 5][i] * .8));
+    later(() => { ready = true; say('Blow out the candles! Tap the flames.', .9); }, 4600);
+  };
+  const open = () => {
+    setScene(partyBg + hung(5) + who(110, 640, .36, { cls: 'joy' }) + sib(490, 640, .34) + `<g id="box" class="tap" transform="translate(300 545)"><g class="pulse">${giftBox(made.paper, made.bow)}</g></g>`, {
+      down: p => { if (near(p, { x: 300, y: 540 }, 140)) { scene = {}; $('box').innerHTML = `<g class="pop">${im(gift, 0, 10, 200)}</g>`; $('box').setAttribute('class', ''); finale(); } }
+    });
+    say('Open the present!', .96);
+  };
+  const finale = () => {
+    const was = doneCount(S.bday); S.bday[id] = 1; save(); drawLevels();
+    stage.querySelectorAll('.an').forEach(e => e.classList.add('hop')); sfx.win(); later(() => cry(id, 1.35), 500); later(() => cry(id), 2200);
+    say("It's just what they wanted! Happy birthday!", 1); cheer(8);
+    later(() => {
+      if (was < ALL && doneCount(S.bday) === ALL) modal('<h2>Happy birthday, everyone!</h2><p>All 11 siblings had a party. You finished every level!</p>', [['Hooray!', champions]]);
+      else next('Next', () => buildMenu(6));
+    }, 1800);
+  };
+  intro();
+};
+
 const goLevel = n => {
   if (!levelOpen(n)) {
-    return toast([, `Take care of all the animals first: ${caredFor()} of ${ALL} done.`, `Make all the rooms first: ${doneCount(S.rooms)} of ${ALL} done.`, `Build all the houses first: ${doneCount(S.houses)} of ${ALL} done.`, 'Find all the siblings first!', `Train all the animals first: ${doneCount(S.sport)} of ${ALL} done.`][n]);
+    return toast([, `Take care of all the animals first: ${caredFor()} of ${ALL} done.`, `Make all the rooms first: ${doneCount(S.rooms)} of ${ALL} done.`, `Build all the houses first: ${doneCount(S.houses)} of ${ALL} done.`, 'Find all the siblings first!', `Train all the animals first: ${doneCount(S.sport)} of ${ALL} done.`, `Help all the lost animals first: ${doneCount(S.found)} of ${ALL} done.`][n]);
   }
   sfx.pop(); closeTabs();
-  [goHome, () => buildMenu(1), () => buildMenu(2), siblingGame, () => buildMenu(4), () => buildMenu(5)][n]();
+  [goHome, () => buildMenu(1), () => buildMenu(2), siblingGame, () => buildMenu(4), () => buildMenu(5), () => buildMenu(6)][n]();
 };
 
 // ---------- panels ----------
@@ -1225,7 +1430,7 @@ const tray = (list = []) => {
     if (!o.btn) { b.innerHTML = o.html; b.setAttribute('aria-label', o.label); } b.onclick = o.go; t.appendChild(b); });
 };
 const drawLevels = () => {
-  $('levels').innerHTML = ['Care', 'Rooms', 'Houses', 'Siblings', 'Sports', 'Lost'].map((n, i) => `<wa-button data-l="${i}" class="${levelOpen(i) ? '' : 'lk'}" pill variant="${level === i ? 'warning' : 'brand'}">${levelOpen(i) ? '' : '<img slot="start" src="img/lock.webp" alt="Locked">'}${n}</wa-button>`).join('');
+  $('levels').innerHTML = [['Care', 'bath'], ['Rooms', 'bed-0'], ['Houses', 'house'], ['Siblings', 'balloon-0'], ['Sports', 'trophy'], ['Lost', 'trees-2'], ['Birthday', 'cake']].map(([n, ic], i) => `<wa-button data-l="${i}" class="${levelOpen(i) ? '' : 'lk'}" pill variant="${level === i ? 'warning' : 'brand'}"><img slot="start" class="ti" src="${src(levelOpen(i) ? ic : 'lock')}" alt="${levelOpen(i) ? '' : 'Locked'}">${n}</wa-button>`).join('');
 };
 const drawItems = () => {
   const w = wearOf(S.cur);
@@ -1269,10 +1474,10 @@ const modal = (html, buttons) => {
   $('modal').setAttribute('open', '');
 };
 const howTo = () => {
-  modal(`<h2>How to play</h2><ol><li>Take care of the animals and do the things on the checklist.</li><li>Every time you really take care of an animal, you get a new one and an item. You also get a present every 9 hours.</li><li>When you have cared for all of them, make everyone's room how they want it. They show you pictures!</li><li>Then build their houses how they want them, outside and inside.</li><li>When all the jobs are done, find and remember their siblings.</li><li>Then guess which sport they train, and help them do tricks and train. They win a trophy for their room!</li><li>Then the animals get lost! Find food and water, find a friend, and call Mom and Dad.</li></ol>
+  modal(`<h2>How to play</h2><ol><li>Take care of the animals and do the things on the checklist.</li><li>Every time you really take care of an animal, you get a new one and an item. You also get a present every 9 hours.</li><li>When you have cared for all of them, make everyone's room how they want it. They show you pictures!</li><li>Then build their houses how they want them, outside and inside.</li><li>When all the jobs are done, find and remember their siblings.</li><li>Then guess which sport they train, and help them do tricks and train. They win a trophy for their room!</li><li>Then the animals get lost! Find food and water, find a friend, and call Mom and Dad.</li><li>Then it is their siblings' birthday! Peek in the bag, get the present and make a party.</li></ol>
   <details><summary>For grown-ups</summary><wa-button id="gAll" size="s" appearance="outlined">Unlock every level</wa-button> <wa-button id="gReset" size="s" variant="danger" appearance="outlined">Start over</wa-button><p>Pictures: Microsoft Fluent Emoji (MIT). Buttons: Web Awesome (MIT). <a href="CREDITS.md">Animal sounds and credits</a></p></details>`, [['Got it!', () => {}]]);
   const twice = (id, words, go) => { let armed = false; $(id).onclick = () => { if (!armed) { armed = true; $(id).textContent = words; } else { go(); save(); closeModal(); goHome(); } }; };
-  twice('gAll', 'Tap again to unlock everything', () => ANIMALS.forEach(a => { S.care[a.id] = S.care[a.id] || 1; S.rooms[a.id] = S.rooms[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.houses[a.id] = S.houses[a.id] || Array.from({ length: HOUSE.length + INSIDE.length }, () => rnd(4)); S.sport[a.id] = S.sport[a.id] || 1; S.family = true; }));
+  twice('gAll', 'Tap again to unlock everything', () => ANIMALS.forEach(a => { S.care[a.id] = S.care[a.id] || 1; S.rooms[a.id] = S.rooms[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.houses[a.id] = S.houses[a.id] || Array.from({ length: HOUSE.length + INSIDE.length }, () => rnd(4)); S.sport[a.id] = S.found[a.id] = 1; S.family = true; }));
   twice('gReset', 'Tap again to erase the whole game', () => { S = { ...fresh(), mute: S.mute, seen: true }; });
 };
 const drawMute = () => { $('mute').innerHTML = pic(S.mute ? 'off' : 'on'); if (S.mute && talking) { talking.stop(); talking = null; } };
