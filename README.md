@@ -166,6 +166,8 @@ While Firebase API keys are safe to expose in client-side code (security is enfo
 
 ## 📦 Deployment
 
+Merging to `main` publishes Batrovci through GitHub Pages. Changes to `caring-animals/` are also published to https://caring-animals.pages.dev by `.github/workflows/caring-animals.yml`, which needs a `CLOUDFLARE_API_TOKEN` repository secret (Cloudflare Pages: Edit).
+
 This project can be deployed to any static hosting service:
 
 ### GitHub Pages

@@ -1,0 +1,37 @@
+name: Publish Caring Animals to Cloudflare
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - caring-animals/**
+      - favicon.svg
+      - scripts/build-caring-animals.py
+      - .github/workflows/caring-animals.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caring-animals
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: python3 scripts/build-caring-animals.py "$RUNNER_TEMP/site"
+      - name: Publish
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Not published: add the CLOUDFLARE_API_TOKEN secret in this repository's settings."
+            exit 0
+          fi
+          npx --yes wrangler@4.177.0 pages deploy "$RUNNER_TEMP/site" --project-name caring-animals --branch main
