@@ -321,15 +321,25 @@ const stand = (key, id, x, y, s, o) => `<g id="${key}" style="transform:translat
 const moveTo = (key, x, y, s, ms) => { const e = $(key); if (e) { e.style.transition = `transform ${ms}ms ease-in-out`; e.style.transform = `translate(${x}px,${y}px) scale(${s})`; } };
 
 // ---------- animal voices (recordings, see CREDITS.md) ----------
+// Played through Web Audio: Safari's <audio> needs range requests, which Cloudflare Pages does not answer.
 const voices = {};
-let talking = null;
-const cry = (id, speed = 1) => {
+let talking = null, cryNo = 0;
+const loadVoice = id => voices[id] = voices[id] || fetch(`snd/${id}.mp3`)
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+  .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
+  .catch(e => { delete voices[id]; throw e; });
+const cry = async (id, speed = 1) => {
   if (S.mute) return;
+  const n = ++cryNo;
   try {
-    if (talking) talking.pause();
-    talking = voices[id] = voices[id] || new Audio(`snd/${id}.mp3`);
-    talking.currentTime = 0; talking.playbackRate = speed; talking.preservesPitch = false; talking.volume = .8;
-    const p = talking.play(); if (p) p.catch(() => {});
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== 'running') ac.resume();
+    if (talking) { talking.stop(); talking = null; }
+    const buffer = await loadVoice(id);
+    if (n !== cryNo || S.mute) return;
+    const src = ac.createBufferSource(), vol = ac.createGain();
+    src.buffer = buffer; src.playbackRate.value = speed; vol.gain.value = .8;
+    src.connect(vol).connect(ac.destination); src.start(); talking = src;
   } catch (e) { console.log('No voice', e); }
 };
 
@@ -878,7 +888,7 @@ const howTo = () => {
   twice('gAll', 'Tap again to unlock everything', () => ANIMALS.forEach(a => { S.care[a.id] = S.care[a.id] || 1; S.rooms[a.id] = S.rooms[a.id] || Array.from({ length: 5 }, () => rnd(4)); S.houses[a.id] = S.houses[a.id] || Array.from({ length: 5 }, () => rnd(4)); }));
   twice('gReset', 'Tap again to erase the whole game', () => { S = { ...fresh(), mute: S.mute, seen: true }; });
 };
-const drawMute = () => { $('mute').innerHTML = pic(S.mute ? 'off' : 'on'); if (S.mute && talking) talking.pause(); };
+const drawMute = () => { $('mute').innerHTML = pic(S.mute ? 'off' : 'on'); if (S.mute && talking) { talking.stop(); talking = null; } };
 
 // ---------- buttons ----------
 $('levels').onclick = e => { const b = e.target.closest('[data-l]'); if (b) goLevel(+b.dataset.l); };
