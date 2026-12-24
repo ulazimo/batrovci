@@ -28,6 +28,7 @@ A collection of experimental HTML5 game prototypes and interactive mechanics dem
 - **Summer Games Fury** - One-finger multi-sport arcade with a stamina-redline twist
 - **Ramp-Age** - Top-down comedy racer where every car has a weaponizable deployable ramp
 - **Spuzzle Runner** - Match-3 racer where matching forward advances your runner and sideways banks power
+- **Caring Animals** - Animal care game: checklists, dress-up, rooms, houses and a sibling memory game
 
 ## 🚀 Quick Start
 
@@ -79,6 +80,7 @@ batrovci/
 ├── firebase-tracker.js       # Shared play/time tracking module
 ├── favicon.svg
 ├── block-away/index.html
+├── caring-animals/index.html
 ├── closet-sort/index.html
 ├── crimson-veil/index.html
 ├── desert-golf-tribute/index.html
